@@ -1,0 +1,57 @@
+<section class="sports-shell">
+  <header class="sports-shell__header">
+    <div class="sports-shell__header-top">
+      <h1 class="sports-shell__title">{{ 'sports.management' | translate }}</h1>
+      <input
+        class="sports-shell__search"
+        type="search"
+        [placeholder]="'sports.searchSports' | translate"
+        [ngModel]="api.query()"
+        (ngModelChange)="api.query.set($event)"
+      />
+    </div>
+    <div class="sports-shell__header-divider" aria-hidden="true"></div>
+    @if (breadcrumbs(); as crumbs) {
+      <div class="sports-shell__header-bottom">
+        <div class="sports-shell__breadcrumbs">
+          <app-breadcrumb-tabs [crumbs]="crumbs" />
+        </div>
+        @if (crumbs.length === 1) {
+          <div class="sports-shell__header-actions">
+            <button
+              type="button"
+              class="sports-shell__reset"
+              (click)="onResetSeed()"
+              [attr.title]="'sports.resetSeedTitle' | translate"
+            >
+              <app-sports-icon name="restart_alt" />
+              {{ 'sports.resetSeed' | translate }}
+            </button>
+            <button type="button" class="sports-shell__add" (click)="dialogOpen.set(true)">
+              <app-sports-icon name="add" />
+              {{ 'sports.addSport' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </header>
+
+  @if (dialogOpen()) {
+    <app-add-entity-dialog
+      kind="sport"
+      (submitted)="onAdd($event)"
+      (closed)="dialogOpen.set(false)"
+    />
+  }
+
+  @if (pendingReset(); as data) {
+    <app-confirm-dialog
+      [data]="data"
+      (confirmed)="confirmReset()"
+      (cancelled)="pendingReset.set(null)"
+    />
+  }
+
+  <router-outlet />
+</section>

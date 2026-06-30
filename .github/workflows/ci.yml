@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+
+# Cancel in-progress runs of the same workflow on the same ref so push spam
+# doesn't burn minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Lint, build, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Lint
+        run: npx ng lint
+
+      - name: Build (development)
+        run: npx ng build --configuration=development
+
+      - name: Build (production)
+        # Catches anyComponentStyle / initial bundle budget violations
+        # that the development build skips. Without this, a budget
+        # overrun (like PR #29's arena-set.component.scss at 12.30 kB)
+        # would pass CI here but fail on Amplify's production build,
+        # silently blocking auto-deploy.
+        run: npx ng build
+
+      - name: Test
+        run: npx ng test --watch=false

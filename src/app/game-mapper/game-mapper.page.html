@@ -1,0 +1,953 @@
+<div class="game-mapper-page">
+  @if (viewMode() === 'list') {
+    <header class="game-mapper-page__header game-mapper-page__header--list">
+      <h1 class="game-mapper-page__title">{{ 'gameMapper.title' | translate }}</h1>
+      <label class="game-mapper-page__search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          type="search"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          placeholder="Search..."
+          aria-label="Search games"
+        />
+      </label>
+    </header>
+  } @else {
+    <header class="game-mapper-page__header game-mapper-page__header--workspace">
+      <button
+        type="button"
+        class="game-mapper-page__back"
+        (click)="backToList()"
+        aria-label="Back to game list"
+        title="Back to game list"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <div class="game-mapper-page__workspace-headline">
+        <h1 class="game-mapper-page__workspace-title">{{ selectedGameTitle() }}</h1>
+        <p class="game-mapper-page__workspace-subtitle">{{ selectedGameSubtitle() }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="game-mapper-page__export"
+        [disabled]="!selectedGame()"
+        (click)="exportCsv()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        Export CSV
+      </button>
+    </header>
+  }
+
+  @if (viewMode() === 'list') {
+    <section class="game-mapper-page__shell game-mapper-page__shell--list" aria-label="Game list browser">
+      <div class="game-mapper-page__filters" aria-label="Game status filters">
+        @for (filter of statusFilters; track filter.id) {
+          <button
+            type="button"
+            class="game-mapper-page__filter"
+            [class.game-mapper-page__filter--active]="statusFilter() === filter.id"
+            [attr.aria-pressed]="statusFilter() === filter.id"
+            (click)="statusFilter.set(filter.id)"
+          >
+            <span>{{ filter.label }}</span>
+            <strong>{{ statusCounts()[filter.id] }}</strong>
+          </button>
+        }
+      </div>
+
+      <div class="game-mapper-page__table" role="table" aria-label="Games table">
+        <div class="game-mapper-page__row game-mapper-page__row--head" role="row">
+          <span class="game-mapper-page__cell game-mapper-page__cell--stream">Arena Stream</span>
+          <span class="game-mapper-page__cell game-mapper-page__cell--date">Date</span>
+          <span class="game-mapper-page__cell game-mapper-page__cell--actions">Actions</span>
+        </div>
+
+        @for (game of filteredGames(); track trackByGame($index, game)) {
+          <button
+            type="button"
+            class="game-mapper-page__row game-mapper-page__row--button"
+            (click)="selectGame(game.id)"
+          >
+            <span class="game-mapper-page__cell game-mapper-page__cell--stream">
+              <img class="game-mapper-page__thumb" [src]="game.coverImageUrl" [alt]="game.homeTeam + ' vs ' + game.awayTeam" />
+              <span class="game-mapper-page__match">
+                <strong>{{ game.homeTeam }} VS {{ game.awayTeam }} - {{ game.league }}</strong>
+                <small>{{ game.venue }}</small>
+                <span class="game-mapper-page__status-pill" [class.game-mapper-page__status-pill--ready]="game.status === 'ready'" [class.game-mapper-page__status-pill--mapped]="game.status === 'mapped'" [class.game-mapper-page__status-pill--live]="game.status === 'live'" [class.game-mapper-page__status-pill--review]="game.status === 'review'" [class.game-mapper-page__status-pill--archived]="game.status === 'archived'">
+                  {{ getStatusLabel(game.status) }}
+                </span>
+              </span>
+            </span>
+            <span class="game-mapper-page__cell game-mapper-page__cell--date">{{ formatKickoff(game.kickoffAt) }}</span>
+            <span class="game-mapper-page__cell game-mapper-page__cell--actions">
+              <span class="game-mapper-page__play" aria-hidden="true">
+                <span class="material-symbols-outlined">play_arrow</span>
+              </span>
+            </span>
+          </button>
+        } @empty {
+          <div class="game-mapper-page__empty-results">
+            <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+            <strong>No matches found</strong>
+            <p>Try a different search term or switch the status filter.</p>
+            <button type="button" class="game-mapper-page__empty-reset" (click)="clearSearch()">Clear search</button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <div
+    [hidden]="viewMode() === 'list'"
+    class="game-mapper-page__workspace"
+    [class.game-mapper-page__workspace--quick-add-open]="quickAddOpen()"
+    [class.game-mapper-page__workspace--panel-open]="hasPanel()"
+  >
+      <div class="game-mapper-page__workspace-main">
+        <div class="game-mapper-page__queue">
+        <div class="game-mapper-page__queue-add">
+          <span class="material-symbols-outlined" aria-hidden="true">link</span>
+          <input
+            type="url"
+            class="game-mapper-page__queue-input"
+            placeholder="Paste a YouTube match link to add it to the queue"
+            [ngModel]="videoUrlDraft()"
+            (ngModelChange)="videoUrlDraft.set($event)"
+            (keydown.enter)="addToQueue()"
+            aria-label="Add video URL to queue"
+          />
+            <button
+              type="button"
+              class="game-mapper-page__queue-add-button"
+              [disabled]="!canAddToQueue()"
+              (click)="addToQueue()"
+          >
+            Add
+          </button>
+        </div>
+
+        @if (queueUrlErrorMessage()) {
+          <p class="game-mapper-page__queue-hint" role="alert">
+            {{ queueUrlErrorMessage() }}
+          </p>
+        }
+
+        @if (videoQueue().length > 0) {
+          <div class="game-mapper-page__queue-list-wrap">
+            <div class="game-mapper-page__queue-bar">
+              <span class="game-mapper-page__queue-count">Queue ({{ videoQueue().length }})</span>
+              <div class="game-mapper-page__queue-nav">
+                <button
+                  type="button"
+                  class="game-mapper-page__queue-nav-button"
+                  [disabled]="activeQueueIndex() === 0"
+                  (click)="previousInQueue()"
+                  aria-label="Previous video"
+                  title="Previous"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">skip_previous</span>
+                </button>
+                <button
+                  type="button"
+                  class="game-mapper-page__queue-nav-button"
+                  [disabled]="activeQueueIndex() >= videoQueue().length - 1"
+                  (click)="nextInQueue()"
+                  aria-label="Next video"
+                  title="Next"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
+                </button>
+              </div>
+            </div>
+
+            <ul class="game-mapper-page__queue-list">
+              @for (item of videoQueue(); track item.id; let i = $index) {
+                <li
+                  class="game-mapper-page__queue-item"
+                  [class.game-mapper-page__queue-item--active]="i === activeQueueIndex()"
+                >
+                  <button
+                    type="button"
+                    class="game-mapper-page__queue-item-main"
+                    (click)="playQueueItem(i)"
+                    [attr.aria-current]="i === activeQueueIndex() ? 'true' : null"
+                    [attr.title]="item.sourceUrl"
+                  >
+                    <img class="game-mapper-page__queue-thumb" [src]="item.thumbnailUrl" [alt]="item.label" />
+                    <span class="game-mapper-page__queue-item-copy">
+                      <span class="game-mapper-page__queue-item-label">{{ item.label }}</span>
+                      <span class="game-mapper-page__queue-item-meta">{{ item.sourceLabel }}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    class="game-mapper-page__queue-remove"
+                    (click)="removeQueueItem(i)"
+                    [attr.aria-label]="'Remove ' + item.label + ' from queue'"
+                    title="Remove from queue"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        </div>
+
+        <div
+          class="game-mapper-page__player-shell"
+          [class.game-mapper-page__player-shell--clips]="activePanel() === 'clips'"
+        >
+          <div
+            #playerHost
+            id="player"
+            class="game-mapper-page__player"
+            aria-label="YouTube player"
+          ></div>
+
+          @if (playerEmbedError()) {
+            <div class="game-mapper-page__player-error" role="alert">
+              <span class="material-symbols-outlined" aria-hidden="true">videocam_off</span>
+              <p class="game-mapper-page__player-error-title">
+                {{ 'gameMapper.player.embedErrorTitle' | translate }}
+              </p>
+              <p class="game-mapper-page__player-error-hint">
+                {{ 'gameMapper.player.embedErrorHint' | translate }}
+              </p>
+            </div>
+          }
+
+          <div class="game-mapper-page__workspace-controls" role="toolbar" aria-label="Workspace controls">
+            <button
+              type="button"
+              class="game-mapper-page__dock-button game-mapper-page__dock-button--primary"
+              [class.game-mapper-page__dock-button--primary-active]="quickAddOpen()"
+              (click)="toggleQuickAddOverlay()"
+              aria-label="Open quick add overlay"
+              title="Quick add"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            </button>
+            <button
+              type="button"
+              class="game-mapper-page__dock-button"
+              [class.game-mapper-page__dock-button--active]="activePanel() === 'activity'"
+              (click)="togglePanel('activity')"
+              aria-label="Toggle activity log panel"
+              title="Activity log"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">bar_chart</span>
+            </button>
+            <button
+              type="button"
+              class="game-mapper-page__dock-button"
+              [class.game-mapper-page__dock-button--active]="activePanel() === 'clips'"
+              (click)="togglePanel('clips')"
+              aria-label="Toggle clips panel"
+              title="Clips"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">video_library</span>
+            </button>
+          </div>
+
+          <ng-template #activityLogFilter>
+            <div class="game-mapper-page__log-filter">
+              <button
+                type="button"
+                class="game-mapper-page__log-filter-trigger"
+                [attr.aria-expanded]="activityFilterOpen()"
+                aria-haspopup="listbox"
+                (click)="toggleActivityFilterMenu()"
+              >
+                <span class="game-mapper-page__log-filter-trigger-label">{{ activityFilterLabel() }}</span>
+                <span class="material-symbols-outlined game-mapper-page__log-filter-trigger-icon" aria-hidden="true">
+                  expand_more
+                </span>
+              </button>
+
+              @if (activityFilterOpen()) {
+                <div class="game-mapper-page__log-filter-menu" role="listbox" aria-label="Activity filter options">
+                  @for (filter of activityFilterOptions; track filter) {
+                    <button
+                      type="button"
+                      class="game-mapper-page__log-filter-option"
+                      [class.game-mapper-page__log-filter-option--active]="activityFilter() === filter"
+                      [attr.aria-selected]="activityFilter() === filter"
+                      role="option"
+                      (click)="selectActivityFilter(filter)"
+                    >
+                      <span>{{ filter }}</span>
+                      @if (activityFilter() === filter) {
+                        <span class="material-symbols-outlined game-mapper-page__log-filter-option-icon" aria-hidden="true">
+                          check
+                        </span>
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </ng-template>
+
+          <ng-template #selectionPreview>
+            <div class="game-mapper-page__selection-preview" aria-label="Selection preview">
+              <div class="game-mapper-page__selection-preview-time">
+                <span class="game-mapper-page__selection-preview-label">Time</span>
+                <strong>{{ selectedTimeLabel() }}</strong>
+              </div>
+
+              <div class="game-mapper-page__selection-preview-subject">
+                <span class="game-mapper-page__selection-preview-label">Subject</span>
+                <strong>{{ selectedTeamLabel() }}</strong>
+                <small>{{ selectedPlayerLabel() }}</small>
+              </div>
+
+              <div class="game-mapper-page__selection-preview-event">
+                <span class="game-mapper-page__selection-preview-label">Action / Outcome</span>
+
+                @if (selectedActionOption()) {
+                  <div class="game-mapper-page__selection-preview-action">
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ selectedActionIcon() }}</span>
+                    <strong>{{ selectedActionLabel() }}</strong>
+                  </div>
+                } @else {
+                  <strong class="game-mapper-page__selection-preview-placeholder">---</strong>
+                }
+
+                @if (selectedOutcomeOption()) {
+                  <div
+                    class="game-mapper-page__selection-preview-outcome"
+                    [class.game-mapper-page__selection-preview-outcome--success]="selectedOutcomeTone() === 'success'"
+                    [class.game-mapper-page__selection-preview-outcome--danger]="selectedOutcomeTone() === 'danger'"
+                    [class.game-mapper-page__selection-preview-outcome--warning]="selectedOutcomeTone() === 'warning'"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ selectedOutcomeIcon() }}</span>
+                    <strong>{{ selectedOutcomeLabel() }}</strong>
+                  </div>
+                } @else {
+                  <strong class="game-mapper-page__selection-preview-placeholder">---</strong>
+                }
+              </div>
+
+              <div class="game-mapper-page__selection-preview-zone">
+                <span class="game-mapper-page__selection-preview-label">Zone</span>
+                <strong>{{ selectedZoneLabel() }}</strong>
+              </div>
+
+              <div class="game-mapper-page__selection-preview-mapped">
+                <span class="game-mapper-page__selection-preview-label">Mapped by</span>
+                <strong>{{ mappedByLabel() }}</strong>
+              </div>
+
+              <div class="game-mapper-page__selection-preview-spacer" aria-hidden="true"></div>
+            </div>
+          </ng-template>
+
+          <ng-template #activityLogList>
+            <div class="game-mapper-page__activity-list game-mapper-page__activity-list--compact">
+              @for (entry of filteredActivityEntries(); track entry.id) {
+                <article class="game-mapper-page__workspace-card game-mapper-page__activity-card">
+                  <div class="game-mapper-page__activity-time">
+                    <strong>{{ entry.minute }}</strong>
+                  </div>
+
+                  <div class="game-mapper-page__activity-info">
+                    <span>{{ entry.team }}</span>
+                    <strong>{{ entry.player }}</strong>
+                  </div>
+
+                  <div class="game-mapper-page__activity-event">
+                    <span>{{ entry.action }}</span>
+                    <small [class.game-mapper-page__activity-event--success]="activityTone(entry.outcome) === 'success'" [class.game-mapper-page__activity-event--warning]="activityTone(entry.outcome) === 'warning'" [class.game-mapper-page__activity-event--danger]="activityTone(entry.outcome) === 'danger'">
+                      {{ entry.outcome }}
+                    </small>
+                  </div>
+
+                  <div class="game-mapper-page__activity-zone">
+                    <span class="game-mapper-page__activity-dot" [class.game-mapper-page__activity-dot--success]="activityTone(entry.outcome) === 'success'" [class.game-mapper-page__activity-dot--warning]="activityTone(entry.outcome) === 'warning'" [class.game-mapper-page__activity-dot--danger]="activityTone(entry.outcome) === 'danger'"></span>
+                    <strong>{{ entry.zone }}</strong>
+                  </div>
+
+                  <div class="game-mapper-page__activity-mapped">
+                    <span>Mapped by</span>
+                    <strong>{{ entry.mappedBy }}</strong>
+                  </div>
+
+                  <div class="game-mapper-page__activity-actions" aria-label="Activity actions">
+                    <button
+                      type="button"
+                      class="game-mapper-page__activity-action-button"
+                      aria-label="Edit activity"
+                      title="Edit activity"
+                      (click)="openActivityEditor(entry)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="game-mapper-page__activity-action-button"
+                      aria-label="Delete activity"
+                      title="Delete activity"
+                      (click)="deleteActivityEntry(entry.id)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">delete_outline</span>
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          </ng-template>
+
+          @if (quickAddOpen()) {
+            <ng-container [ngTemplateOutlet]="quickAddOverlay"></ng-container>
+          }
+        </div>
+      </div>
+
+      <ng-template #quickAddOverlay>
+        <div
+              class="game-mapper-page__workspace-overlay"
+              aria-label="Quick add event overlay"
+            >
+              <section class="game-mapper-page__side-panel game-mapper-page__side-panel--form" aria-label="Select team and player">
+                <p class="game-mapper-page__panel-number">Select Team and Player</p>
+
+                <div class="game-mapper-page__custom-select-wrap">
+                  <button
+                    type="button"
+                    class="game-mapper-page__custom-select-trigger"
+                    [attr.aria-expanded]="teamDropdownOpen()"
+                    aria-haspopup="listbox"
+                    (click)="toggleTeamDropdown()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+                    <span class="game-mapper-page__custom-select-label">{{ teamDropdownLabel() }}</span>
+                    <span class="material-symbols-outlined game-mapper-page__select-trigger-icon" aria-hidden="true">expand_more</span>
+                  </button>
+
+                  @if (teamDropdownOpen()) {
+                    <div class="game-mapper-page__custom-select-menu" role="listbox" aria-label="Select team">
+                      @for (team of teamChoices(); track team.id) {
+                        <button
+                          type="button"
+                          class="game-mapper-page__custom-select-option"
+                          [class.game-mapper-page__custom-select-option--active]="selectedTeam() === team.name"
+                          [attr.aria-selected]="selectedTeam() === team.name"
+                          role="option"
+                          (click)="selectTeam(team.name); $event.stopPropagation()"
+                        >
+                          <span>{{ team.name }}</span>
+                          @if (selectedTeam() === team.name) {
+                            <span class="material-symbols-outlined game-mapper-page__custom-select-option-icon" aria-hidden="true">
+                              check
+                            </span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="game-mapper-page__custom-select-wrap">
+                  <button
+                    type="button"
+                    class="game-mapper-page__custom-select-trigger"
+                    [attr.aria-expanded]="playerDropdownOpen()"
+                    aria-haspopup="listbox"
+                    (click)="togglePlayerDropdown()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                    <span class="game-mapper-page__custom-select-label">{{ playerDropdownLabel() }}</span>
+                    <span class="material-symbols-outlined game-mapper-page__select-trigger-icon" aria-hidden="true">expand_more</span>
+                  </button>
+
+                  @if (playerDropdownOpen()) {
+                    <div class="game-mapper-page__custom-select-menu" role="listbox" aria-label="Select player">
+                      @for (player of playerOptions(); track player) {
+                        <button
+                          type="button"
+                          class="game-mapper-page__custom-select-option"
+                          [class.game-mapper-page__custom-select-option--active]="selectedPlayer() === player"
+                          [attr.aria-selected]="selectedPlayer() === player"
+                          role="option"
+                          (click)="selectPlayer(player); $event.stopPropagation()"
+                        >
+                          <span>{{ player }}</span>
+                          @if (selectedPlayer() === player) {
+                            <span class="material-symbols-outlined game-mapper-page__custom-select-option-icon" aria-hidden="true">
+                              check
+                            </span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="game-mapper-page__form-section" [class.game-mapper-page__form-section--locked]="!isStep1Complete()">
+                  <p class="game-mapper-page__panel-number">Action</p>
+                  <div class="game-mapper-page__choice-grid" aria-label="Select action">
+                    @for (action of actionOptions; track action.id) {
+                      <button
+                        type="button"
+                        class="game-mapper-page__choice-button"
+                        [class.game-mapper-page__choice-button--active]="selectedAction() === action.id"
+                        [disabled]="!isStep1Complete()"
+                        (click)="selectAction(action.id)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ action.icon }}</span>
+                        <span>{{ action.label }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="game-mapper-page__form-section" [class.game-mapper-page__form-section--locked]="!isStep2Complete()">
+                  <p class="game-mapper-page__panel-number">Outcome</p>
+                  <div class="game-mapper-page__choice-grid" aria-label="Select outcome">
+                    @for (outcome of outcomeOptions; track outcome.id) {
+                      <button
+                        type="button"
+                        class="game-mapper-page__choice-button game-mapper-page__choice-button--outcome"
+                        [class.game-mapper-page__choice-button--success]="activityTone(outcome.id) === 'success'"
+                        [class.game-mapper-page__choice-button--danger]="activityTone(outcome.id) === 'danger'"
+                        [class.game-mapper-page__choice-button--active]="selectedOutcome() === outcome.id"
+                        [disabled]="!isStep2Complete()"
+                        (click)="selectOutcome(outcome.id)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ outcome.icon }}</span>
+                        <span>{{ outcome.label }}</span>
+                      </button>
+                    }
+                  </div>
+                </div>
+              </section>
+
+              <div class="game-mapper-page__pitch-grid" aria-label="Pitch zone selector">
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--halfway" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--centre-circle" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--top-penalty" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--bottom-penalty" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--top-six" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--bottom-six" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--top-spot" aria-hidden="true"></span>
+                <span class="game-mapper-page__pitch-marking game-mapper-page__pitch-marking--bottom-spot" aria-hidden="true"></span>
+
+                <!-- Top Half -->
+                @for (row of topRows; track row) {
+                  @for (column of pitchColumns; track column) {
+                    <button
+                      type="button"
+                      class="game-mapper-page__pitch-cell"
+                      [class.game-mapper-page__pitch-cell--active]="selectedZone() === column + row"
+                      (click)="selectZone(column + row)"
+                      [attr.aria-label]="'Select zone ' + column + row"
+                    >
+                      {{ column }}{{ row }}
+                    </button>
+                  }
+                }
+
+                <!-- Midfield Row -->
+                @for (zone of midfieldZones; track zone.id) {
+                  <button
+                    type="button"
+                    class="game-mapper-page__pitch-cell game-mapper-page__pitch-cell--mid"
+                    [class.game-mapper-page__pitch-cell--center]="zone.id === 'CM'"
+                    [class.game-mapper-page__pitch-cell--active]="selectedZone() === zone.id"
+                    (click)="selectZone(zone.id)"
+                    [attr.aria-label]="'Select zone ' + zone.label"
+                  >
+                    {{ zone.label }}
+                  </button>
+                }
+
+                <!-- Bottom Half -->
+                @for (row of bottomRows; track row) {
+                  @for (column of pitchColumns; track column) {
+                    <button
+                      type="button"
+                      class="game-mapper-page__pitch-cell"
+                      [class.game-mapper-page__pitch-cell--active]="selectedZone() === column + (row + 4)"
+                      (click)="selectZone(column + (row + 4))"
+                      [attr.aria-label]="'Select zone ' + column + (row + 4)"
+                    >
+                      {{ column }}{{ row }}
+                    </button>
+                  }
+                }
+              </div>
+
+              <section class="game-mapper-page__side-panel game-mapper-page__side-panel--log" aria-label="Activity log">
+                <div class="game-mapper-page__workspace-overlay-toolbar" role="toolbar" aria-label="Quick add controls">
+                  <div class="game-mapper-page__workspace-toolbar-row game-mapper-page__workspace-toolbar-row--primary">
+                    <div class="game-mapper-page__custom-select-wrap game-mapper-page__custom-select-wrap--half">
+                      <button
+                        type="button"
+                        class="game-mapper-page__custom-select-trigger game-mapper-page__custom-select-trigger--compact"
+                        [attr.aria-expanded]="halfDropdownOpen()"
+                        aria-haspopup="listbox"
+                        (click)="toggleHalfDropdown()"
+                      >
+                        <span class="game-mapper-page__custom-select-label">{{ halfDropdownLabel() }}</span>
+                        <span class="material-symbols-outlined game-mapper-page__select-trigger-icon" aria-hidden="true">expand_more</span>
+                      </button>
+
+                      @if (halfDropdownOpen()) {
+                        <div class="game-mapper-page__custom-select-menu" role="listbox" aria-label="Select half">
+                          @for (half of halfOptions; track half) {
+                            <button
+                              type="button"
+                              class="game-mapper-page__custom-select-option"
+                              [class.game-mapper-page__custom-select-option--active]="selectedHalf() === half"
+                              [attr.aria-selected]="selectedHalf() === half"
+                              role="option"
+                              (click)="selectHalf(half); $event.stopPropagation()"
+                            >
+                              <span>{{ half }}</span>
+                              @if (selectedHalf() === half) {
+                                <span class="material-symbols-outlined game-mapper-page__custom-select-option-icon" aria-hidden="true">
+                                  check
+                                </span>
+                              }
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <label class="game-mapper-page__workspace-time">
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        [ngModel]="selectedTime()"
+                        (ngModelChange)="onSelectedTimeInput($event)"
+                        (blur)="onSelectedTimeBlur()"
+                        placeholder="00:00"
+                        aria-label="Event time"
+                      />
+                    </label>
+
+                    <div class="game-mapper-page__intensity-toggle" role="group" aria-label="Intensity">
+                      @for (intensity of intensityOptions; track intensity) {
+                        <button
+                          type="button"
+                          class="game-mapper-page__intensity-button"
+                          [class.game-mapper-page__intensity-button--active]="selectedIntensity() === intensity"
+                          (click)="selectIntensity(intensity)"
+                        >
+                          {{ intensity }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="game-mapper-page__workspace-toolbar-row game-mapper-page__workspace-toolbar-row--actions">
+                    <button
+                      type="button"
+                      class="game-mapper-page__suggest-event"
+                      [disabled]="!canSuggestEvent()"
+                      (click)="applyEventSuggestion()"
+                      aria-label="Prefill the quick add form with a suggested event"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                      <span>AI Suggest</span>
+                    </button>
+
+                      <button
+                        type="button"
+                        class="game-mapper-page__add-event"
+                        [disabled]="!canAddEvent()"
+                        (click)="addEvent()"
+                      >
+                        {{ saving() ? 'Saving...' : 'Add Event' }}
+                      </button>
+                  </div>
+              </div>
+
+                @if (writeError()) {
+                  <p class="game-mapper-page__write-error" role="alert">{{ writeError() }}</p>
+                }
+
+                <ng-container [ngTemplateOutlet]="selectionPreview"></ng-container>
+
+                <header class="game-mapper-page__workspace-panel-header game-mapper-page__workspace-panel-header--compact">
+                  <h2 class="game-mapper-page__workspace-panel-title">Activity Log</h2>
+                  <ng-container [ngTemplateOutlet]="activityLogFilter"></ng-container>
+                </header>
+
+                <ng-container [ngTemplateOutlet]="activityLogList"></ng-container>
+              </section>
+            </div>
+      </ng-template>
+
+      <div class="game-mapper-page__workspace-strip">
+        <div
+          class="game-mapper-page__timeline game-mapper-page__timeline--strip"
+          aria-label="Video timeline"
+          tabindex="0"
+          role="group"
+          (click)="seekTimeline($event)"
+          (keydown)="handleTimelineKeydown($event)"
+        >
+          <span class="game-mapper-page__timeline-track" aria-hidden="true"></span>
+
+          @for (segment of timelineSegments(); track segment.id) {
+            <span
+              class="game-mapper-page__timeline-segment"
+              [style.left.%]="segment.left"
+              [style.width.%]="segment.width"
+              [style.--timeline-segment-color]="segment.color"
+              aria-hidden="true"
+            ></span>
+          }
+
+          <span
+            class="game-mapper-page__timeline-progress"
+            [style.width.%]="timelineProgressPercent()"
+            aria-hidden="true"
+          ></span>
+
+          <span
+            class="game-mapper-page__timeline-playhead"
+            [style.left.%]="timelineProgressPercent()"
+            aria-hidden="true"
+          ></span>
+
+          @for (marker of timelineMarkers(); track marker.id) {
+            <button
+              type="button"
+              class="game-mapper-page__timeline-marker"
+              [style.left.%]="marker.position"
+              [style.--timeline-marker-color]="marker.color"
+              (click)="seekToSeconds(marker.seconds, $event)"
+              [attr.aria-label]="'Jump to ' + marker.minute + ', ' + marker.action + ' ' + marker.outcome"
+            ></button>
+          }
+        </div>
+      </div>
+
+    @if (activePanel() === 'activity') {
+      <aside
+        class="game-mapper-page__workspace-panel game-mapper-page__workspace-panel--activity"
+        aria-label="Activity log"
+      >
+        <header class="game-mapper-page__workspace-panel-header">
+          <div>
+            <h2 class="game-mapper-page__workspace-panel-title">Activity Log</h2>
+          </div>
+          <button
+            type="button"
+            class="game-mapper-page__side-panel-close"
+            (click)="closePanel()"
+            aria-label="Close activity log"
+            title="Close activity log"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <div class="game-mapper-page__activity-filter-bar">
+          <ng-container [ngTemplateOutlet]="activityLogFilter"></ng-container>
+        </div>
+        <ng-container [ngTemplateOutlet]="activityLogList"></ng-container>
+      </aside>
+    } @else if (activePanel() === 'clips') {
+      <aside
+        class="game-mapper-page__workspace-panel game-mapper-page__workspace-panel--clips"
+        aria-label="Clips"
+      >
+        <header class="game-mapper-page__workspace-panel-header">
+          <div>
+            <h2 class="game-mapper-page__workspace-panel-title">Clips</h2>
+          </div>
+          <button
+            type="button"
+            class="game-mapper-page__side-panel-close"
+            (click)="closePanel()"
+            aria-label="Close clips panel"
+            title="Close clips panel"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <section class="game-mapper-page__clip-create" aria-label="Create a clip">
+          <div class="game-mapper-page__clip-create-grid">
+            <label class="game-mapper-page__clip-field">
+              <span>Start</span>
+              <input type="text" [ngModel]="clipCreateStart()" (ngModelChange)="clipCreateStart.set($event)" placeholder="36:47" aria-label="Clip start time" />
+            </label>
+
+            <label class="game-mapper-page__clip-field">
+              <span>End</span>
+              <input type="text" [ngModel]="clipCreateEnd()" (ngModelChange)="clipCreateEnd.set($event)" placeholder="37:12" aria-label="Clip end time" />
+            </label>
+
+            <label class="game-mapper-page__clip-field game-mapper-page__clip-field--wide">
+              <span>Title</span>
+              <input type="text" [ngModel]="clipCreateTitle()" (ngModelChange)="clipCreateTitle.set($event)" placeholder="Goal by Kevin De Bruyne" aria-label="Clip title" />
+            </label>
+
+            <label class="game-mapper-page__clip-field game-mapper-page__clip-field--wide">
+              <span>Comment</span>
+              <textarea
+                rows="2"
+                [ngModel]="clipCreateComment()"
+                (ngModelChange)="clipCreateComment.set($event)"
+                placeholder="Add a note for this clip"
+                aria-label="Clip comment"
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="game-mapper-page__clip-create-actions">
+            <span class="game-mapper-page__clip-create-hint">Current game: {{ selectedGameTitle() }}</span>
+            <button
+              type="button"
+              class="game-mapper-page__clip-submit"
+              (click)="createClip()"
+              [disabled]="clipCreateValidationMessage() !== null"
+            >
+              Create clip
+            </button>
+          </div>
+
+          @if (clipCreateValidationMessage()) {
+            <p class="game-mapper-page__clip-create-error" role="alert">
+              {{ clipCreateValidationMessage() }}
+            </p>
+          }
+        </section>
+
+        <div class="game-mapper-page__clip-list">
+          @for (clip of clipEntries(); track trackByClip($index, clip)) {
+            <article class="game-mapper-page__workspace-card game-mapper-page__clip-card">
+              <div class="game-mapper-page__clip-thumb-wrap">
+                <img class="game-mapper-page__clip-thumb" [src]="clip.thumbnailUrl" [alt]="clip.title" />
+                <span class="game-mapper-page__clip-duration">{{ clip.duration }}</span>
+              </div>
+
+              <div class="game-mapper-page__clip-copy">
+                <div class="game-mapper-page__clip-topline">
+                  <strong>{{ clip.title }}</strong>
+                  <span>{{ clip.range }}</span>
+                </div>
+                @if (isClipCommentVisible(clip.comment)) {
+                  <p>{{ clip.comment }}</p>
+                }
+              </div>
+
+              <div class="game-mapper-page__clip-mapped">
+                <span>Clipped by</span>
+                <strong>{{ clip.clippedBy }}</strong>
+              </div>
+
+              <div class="game-mapper-page__activity-actions" aria-label="Clip actions">
+                <button
+                  type="button"
+                  class="game-mapper-page__activity-action-button"
+                  aria-label="Open clip in YouTube"
+                  title="Open clip in YouTube"
+                  (click)="openClipInYouTube(clip)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                </button>
+                <button
+                  type="button"
+                  class="game-mapper-page__activity-action-button"
+                  aria-label="Download clip"
+                  title="Download clip"
+                  disabled
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </aside>
+    }
+
+    @if (activityEditOpen()) {
+      <div
+        class="game-mapper-page__activity-edit-backdrop"
+        tabindex="0"
+        role="button"
+        aria-label="Close edit activity dialog"
+        (click)="onActivityEditBackdropClick($event)"
+        (keydown.enter)="closeActivityEditor()"
+        (keydown.space)="closeActivityEditor()"
+      >
+        <section
+          class="game-mapper-page__activity-edit-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit activity"
+        >
+          <header class="game-mapper-page__activity-edit-header">
+            <div>
+              <p class="game-mapper-page__workspace-panel-kicker">Edit activity</p>
+              <h2 class="game-mapper-page__workspace-panel-title">Update mapped event</h2>
+            </div>
+            <button
+              type="button"
+              class="game-mapper-page__side-panel-close"
+              (click)="closeActivityEditor()"
+              aria-label="Close edit activity dialog"
+              title="Close edit activity dialog"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </header>
+
+          <div class="game-mapper-page__activity-edit-grid">
+            <label class="game-mapper-page__clip-field">
+              <span>Minute</span>
+              <input type="text" [ngModel]="activityEditMinute()" (ngModelChange)="activityEditMinute.set($event)" placeholder="27:43" aria-label="Activity minute" />
+            </label>
+
+            <label class="game-mapper-page__clip-field">
+              <span>Zone</span>
+              <input type="text" [ngModel]="activityEditZone()" (ngModelChange)="activityEditZone.set($event)" placeholder="C2" aria-label="Activity zone" />
+            </label>
+
+            <label class="game-mapper-page__clip-field game-mapper-page__clip-field--wide">
+              <span>Team</span>
+              <input type="text" [ngModel]="activityEditTeam()" (ngModelChange)="activityEditTeam.set($event)" placeholder="FC Palm City" aria-label="Activity team" />
+            </label>
+
+            <label class="game-mapper-page__clip-field game-mapper-page__clip-field--wide">
+              <span>Player</span>
+              <input type="text" [ngModel]="activityEditPlayer()" (ngModelChange)="activityEditPlayer.set($event)" placeholder="Erling Haaland" aria-label="Activity player" />
+            </label>
+
+            <label class="game-mapper-page__clip-field">
+              <span>Action</span>
+              <input type="text" [ngModel]="activityEditAction()" (ngModelChange)="activityEditAction.set($event)" placeholder="Shot" aria-label="Activity action" />
+            </label>
+
+            <label class="game-mapper-page__clip-field">
+              <span>Outcome</span>
+              <input type="text" [ngModel]="activityEditOutcome()" (ngModelChange)="activityEditOutcome.set($event)" placeholder="Complete" aria-label="Activity outcome" />
+            </label>
+
+            <label class="game-mapper-page__clip-field game-mapper-page__clip-field--wide">
+              <span>Mapped by</span>
+              <input type="text" [ngModel]="activityEditMappedBy()" (ngModelChange)="activityEditMappedBy.set($event)" placeholder="Djani Cviko" aria-label="Mapped by" />
+            </label>
+          </div>
+
+          <div class="game-mapper-page__activity-edit-actions">
+            <button type="button" class="game-mapper-page__activity-edit-cancel" (click)="closeActivityEditor()">{{ 'common.cancel' | translate }}</button>
+            <button type="button" class="game-mapper-page__activity-edit-save" (click)="saveActivityEdit()">{{ 'common.save' | translate }}</button>
+          </div>
+        </section>
+      </div>
+    }
+    </div>
+  </div>

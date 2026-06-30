@@ -1,0 +1,283 @@
+<div class="preview-card"
+     [class.preview-card--selected]="isSelected()"
+     (click)="cardSelected.emit()"
+     (keydown.enter)="cardSelected.emit()"
+     tabindex="0">
+  <div class="preview-card__header">
+    <div class="preview-card__selection">
+      <input type="checkbox" class="preview-card__checkbox" [checked]="isSelected()" />
+      <span class="preview-card__aspect-label">{{ aspectRatio() }}</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="preview-card__format-label">{{ label() }}</span>
+      <button
+        type="button"
+        class="preview-card__btn-expand"
+        (click)="$event.stopPropagation(); expandClicked.emit()"
+        [attr.title]="'arenaSet.expandPreview' | translate"
+      >
+        ⛶
+      </button>
+    </div>
+  </div>
+
+  <div class="preview-card__canvas-wrapper" [ngClass]="ratioClass" #canvasWrapper>
+    <div class="preview-card__canvas" #canvas [style.background]="data().background">
+      <div class="preview-card__overlay">
+
+        <!-- Top zone: QR or header left (left), shifted header left when QR active (center), header right -->
+        <div class="preview-card__top">
+          <div class="preview-card__top-left">
+            @if (data().qrCodeLogo) {
+              <div class="preview-card__qr">
+                <div
+                  class="preview-card__qr-img"
+                  [style.background-image]="'url(' + data().qrCodeLogo + ')'"
+                ></div>
+                @if (data().text1) {
+                  <div class="preview-card__qr-label">{{ data().text1 }}</div>
+                }
+              </div>
+            } @else if (data().headerLeft) {
+              <span class="preview-card__header-pill">
+                {{ data().headerLeft }}
+              </span>
+            } @else {
+              <span class="preview-card__header-pill preview-card__header-pill--empty"></span>
+            }
+          </div>
+
+          <!-- Center column: header left when QR is active, or spacer to maintain grid layout -->
+          <div class="preview-card__top-center">
+            @if (data().qrCodeLogo && data().headerLeft) {
+              <span class="preview-card__header-pill">
+                {{ data().headerLeft }}
+              </span>
+            }
+          </div>
+
+          @if (data().headerRight) {
+            <span class="preview-card__header-pill preview-card__header-pill--accent">
+              {{ data().headerRight }}
+            </span>
+          } @else {
+            <span class="preview-card__header-pill preview-card__header-pill--empty"></span>
+          }
+        </div>
+
+        <!-- Middle zone: event name + teams (single game) or tournament details (tournament poster) -->
+        <div class="preview-card__middle">
+          @if (data().type === 'tournament') {
+            <div class="preview-card__tournament">
+              <h2 class="preview-card__tournament-title">{{ data().tournamentName }}</h2>
+
+              @if (data().tournamentLayout === 'overview') {
+                <div class="preview-card__tourney-overview">
+                  <span class="preview-card__tourney-section-title">{{ 'arenaSet.tournament.layoutOverview' | translate }}</span>
+                  <div class="preview-card__tourney-clubs-grid">
+                    @for (club of data().tournamentClubs; track club.id) {
+                      <div class="preview-card__tourney-club">
+                        <div class="preview-card__tourney-club-badge" [style.background-image]="club.logo ? 'url(' + club.logo + ')' : null">
+                          @if (!club.logo) {
+                            <span>{{ initials(club.name) }}</span>
+                          }
+                        </div>
+                        <span class="preview-card__tourney-club-name">{{ club.name }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (data().tournamentLayout === 'standings') {
+                <div class="preview-card__tourney-standings">
+                  <span class="preview-card__tourney-section-title">{{ 'arenaSet.tournament.layoutStandings' | translate }}</span>
+                  @if (data().tournamentGroups?.length) {
+                    <div class="preview-card__tourney-groups">
+                      @for (group of data().tournamentGroups; track group.name) {
+                        <div class="preview-card__tourney-group-table-wrapper">
+                          <h3 class="preview-card__tourney-group-title">{{ group.name }}</h3>
+                          <table class="preview-card__tourney-table">
+                            <thead>
+                              <tr>
+                                <th class="preview-card__th-pos">#</th>
+                                <th class="preview-card__th-team">{{ 'tournament.groups.club' | translate }}</th>
+                                <th class="preview-card__th-num">{{ 'tournament.groups.played' | translate }}</th>
+                                <th class="preview-card__th-num">GD</th>
+                                <th class="preview-card__th-num">{{ 'tournament.groups.points' | translate }}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (row of group.standings; track row.clubId; let idx = $index) {
+                                <tr>
+                                  <td class="preview-card__td-pos">{{ idx + 1 }}</td>
+                                  <td class="preview-card__td-team">
+                                    <div class="preview-card__td-team-content">
+                                      <span class="preview-card__td-team-name">{{ row.name || row.clubId }}</span>
+                                    </div>
+                                  </td>
+                                  <td class="preview-card__td-num">{{ row.played }}</td>
+                                  <td class="preview-card__td-num" [class.preview-card__td-num--pos]="row.goalDifference > 0" [class.preview-card__td-num--neg]="row.goalDifference < 0">
+                                    {{ row.goalDifference > 0 ? '+' : '' }}{{ row.goalDifference }}
+                                  </td>
+                                  <td class="preview-card__td-num preview-card__td-num--pts">{{ row.points }}</td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <div class="preview-card__tourney-empty">
+                      <div class="preview-card__tourney-clubs-grid">
+                        @for (club of data().tournamentClubs; track club.id) {
+                          <div class="preview-card__tourney-club">
+                            <div class="preview-card__tourney-club-badge" [style.background-image]="club.logo ? 'url(' + club.logo + ')' : null">
+                              @if (!club.logo) {
+                                <span>{{ initials(club.name) }}</span>
+                              }
+                            </div>
+                            <span class="preview-card__tourney-club-name">{{ club.name }}</span>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (data().tournamentLayout === 'bracket') {
+                <div class="preview-card__tourney-bracket">
+                  <span class="preview-card__tourney-section-title">{{ 'arenaSet.tournament.layoutBracket' | translate }}</span>
+                  <div class="preview-card__tourney-rounds">
+                    @if (data().tournamentMatches?.length) {
+                      <div class="preview-card__tourney-bracket-list">
+                        @for (match of data().tournamentMatches; track match.id || $index) {
+                          @if (match.round !== 'bye' && (match.homeClubId || match.awayClubId || match.homeTeamId || match.awayTeamId)) {
+                            <div class="preview-card__tourney-bracket-match" [class.preview-card__tourney-bracket-match--played]="match.status === 'played'">
+                              <div class="preview-card__bracket-round-tag">
+                                {{ (match.stage || match.round) === 'group' ? 'Group Stage' :
+                                   (match.stage || match.round) === 'round_of_32' ? 'Round of 32' :
+                                   (match.stage || match.round) === 'round_of_16' ? 'Round of 16' :
+                                   (match.stage || match.round) === 'quarter_final' ? 'Quarter-final' :
+                                   (match.stage || match.round) === 'semi_final' ? 'Semi-final' :
+                                   (match.stage || match.round) === 'third_place' ? 'Third place' : 'Final' }}
+                              </div>
+                              <div class="preview-card__bracket-team" [class.preview-card__bracket-team--winner]="match.winnerClubId === match.homeClubId || match.winnerTeamId === match.homeTeamId">
+                                <span class="preview-card__bracket-team-name">{{ match.homeTeamName }}</span>
+                                @if (match.status === 'played' && match.homeScore !== null) {
+                                  <span class="preview-card__bracket-score">{{ match.homeScore }}</span>
+                                }
+                              </div>
+                              <div class="preview-card__bracket-team" [class.preview-card__bracket-team--winner]="match.winnerClubId === match.awayClubId || match.winnerTeamId === match.awayTeamId">
+                                <span class="preview-card__bracket-team-name">{{ match.awayTeamName }}</span>
+                                @if (match.status === 'played' && match.awayScore !== null) {
+                                  <span class="preview-card__bracket-score">{{ match.awayScore }}</span>
+                                }
+                              </div>
+                            </div>
+                          }
+                        }
+                      </div>
+                    } @else {
+                      <div class="preview-card__tourney-empty-bracket">
+                        {{ 'tournament.knockout.empty' | translate }}
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            @if (data().leagueName) {
+              <div class="preview-card__league">
+                @if (data().leagueLogo) {
+                  <div
+                    class="preview-card__league-logo"
+                    [style.background-image]="'url(' + data().leagueLogo + ')'"
+                  ></div>
+                }
+                <div class="preview-card__league-text">
+                  <span class="preview-card__league-name">{{ data().leagueName }}</span>
+                  @if (data().divisionName) {
+                    <span class="preview-card__league-division">{{ data().divisionName }}</span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (data().eventName) {
+              <h2 class="preview-card__event">{{ data().eventName }}</h2>
+            }
+
+            <div class="preview-card__teams">
+              <div class="preview-card__team">
+                <div
+                  class="preview-card__team-badge"
+                  [style.background-image]="data().team1Logo ? 'url(' + data().team1Logo + ')' : null"
+                >
+                  @if (!data().team1Logo) {
+                    <span>{{ initials(data().team1.name) }}</span>
+                  }
+                </div>
+                @if (data().team1.name) {
+                  <span class="preview-card__team-name">{{ data().team1.name }}</span>
+                }
+              </div>
+
+              <span class="preview-card__vs">VS</span>
+
+              <div class="preview-card__team">
+                <div
+                  class="preview-card__team-badge"
+                  [style.background-image]="data().team2Logo ? 'url(' + data().team2Logo + ')' : null"
+                >
+                  @if (!data().team2Logo) {
+                    <span>{{ initials(data().team2.name) }}</span>
+                  }
+                </div>
+                @if (data().team2.name) {
+                  <span class="preview-card__team-name">{{ data().team2.name }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Bottom zone: schedule + sponsor + body text -->
+        <div class="preview-card__bottom">
+          @if (data().date || data().time) {
+            <div class="preview-card__schedule">
+              @if (data().date) {
+                <span class="preview-card__date">{{ data().date }}</span>
+              }
+              @if (data().date && data().time) {
+                <span class="preview-card__sep">|</span>
+              }
+              @if (data().time) {
+                <span class="preview-card__time">{{ data().time }}</span>
+              }
+              @if (data().timezone) {
+                <span class="preview-card__tz">{{ formatTimezone(data().timezone) }}</span>
+              }
+            </div>
+          }
+
+          @if (data().bodyText) {
+            <p class="preview-card__body">{{ data().bodyText }}</p>
+          }
+
+          @if (data().sponsorLogo) {
+            <div
+              class="preview-card__sponsor"
+              [style.background-image]="'url(' + data().sponsorLogo + ')'"
+            ></div>
+          }
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

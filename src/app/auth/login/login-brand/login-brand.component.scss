@@ -1,0 +1,50 @@
+.login-brand {
+  --login-brand-title-size: calc(12.6px * var(--login-scale));
+  --login-brand-subtitle-size: calc(6.3px * var(--login-scale));
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3px * var(--login-scale));
+  margin-bottom: calc(18px * var(--login-scale));
+  pointer-events: none;
+
+  &--email {
+    margin-bottom: calc(16px * var(--login-scale));
+  }
+
+  &__mark {
+    width: calc(18px * var(--login-scale));
+    height: calc(18px * var(--login-scale));
+    display: block;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    filter: none;
+  }
+
+  &__copy {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1px * var(--login-scale));
+    line-height: 1;
+
+    strong {
+      font-family: 'Poppins', 'Inter', sans-serif;
+      font-size: var(--login-brand-title-size);
+      font-style: italic;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--color-login-brand-title);
+    }
+
+    small {
+      color: var(--color-login-brand-subtitle);
+      font-family: 'Poppins', 'Inter', sans-serif;
+      font-size: var(--login-brand-subtitle-size);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0;
+    }
+  }
+}

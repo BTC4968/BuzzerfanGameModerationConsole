@@ -1,0 +1,42 @@
+.restricted-words {
+  &__row {
+    grid-template-columns:
+      minmax(180px, 1.4fr)
+      minmax(120px, 1fr)
+      100px
+      minmax(140px, 1fr)
+      minmax(160px, 1fr)
+      minmax(120px, auto);
+  }
+
+  &__word {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.85rem;
+  }
+
+  &__add {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    align-items: center;
+  }
+
+  &__input {
+    flex: 1 1 240px;
+  }
+
+  &__select {
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+}

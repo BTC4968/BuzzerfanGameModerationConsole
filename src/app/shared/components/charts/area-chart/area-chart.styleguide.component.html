@@ -1,0 +1,39 @@
+<section class="area-chart-styleguide">
+  <h2 class="text-headline-large">Area Chart</h2>
+
+  <!-- Single Series - Smooth -->
+  <div class="area-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Single Series - Smooth</h3>
+    <div class="area-chart-styleguide__demo">
+      <app-area-chart [config]="singleAreaConfig"></app-area-chart>
+    </div>
+    <pre class="area-chart-styleguide__code"><code [innerText]="singleAreaCode"></code></pre>
+  </div>
+
+  <!-- Single Series - Straight Lines -->
+  <div class="area-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Single Series - Straight Lines</h3>
+    <div class="area-chart-styleguide__demo">
+      <app-area-chart [config]="straightLineAreaConfig"></app-area-chart>
+    </div>
+    <pre class="area-chart-styleguide__code"><code [innerText]="straightLineAreaCode"></code></pre>
+  </div>
+
+  <!-- Multi-Series - Smooth -->
+  <div class="area-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Multi-Series - Smooth</h3>
+    <div class="area-chart-styleguide__demo">
+      <app-area-chart [config]="multiSeriesAreaConfig"></app-area-chart>
+    </div>
+    <pre class="area-chart-styleguide__code"><code [innerText]="multiSeriesAreaCode"></code></pre>
+  </div>
+
+  <!-- Multi-Series - Low Opacity -->
+  <div class="area-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Multi-Series - Low Opacity</h3>
+    <div class="area-chart-styleguide__demo">
+      <app-area-chart [config]="lowOpacityAreaConfig"></app-area-chart>
+    </div>
+    <pre class="area-chart-styleguide__code"><code [innerText]="lowOpacityAreaCode"></code></pre>
+  </div>
+</section>

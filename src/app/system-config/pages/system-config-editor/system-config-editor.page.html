@@ -1,0 +1,158 @@
+<main class="system-config">
+  <header class="system-config__header">
+    <div>
+      <p class="system-config__eyebrow">System</p>
+      <h1 class="system-config__title">{{ 'systemConfig.title' | translate }}</h1>
+      <p class="system-config__subtitle">
+        {{ 'systemConfig.subtitle' | translate }}
+      </p>
+    </div>
+    <div class="system-config__header-actions">
+      @if (isAdmin()) {
+        <a class="system-config__queue-link" routerLink="/config-requests">
+          <span class="material-symbols-outlined" aria-hidden="true">playlist_add_check</span>
+          {{ 'systemConfig.reviewRequests' | translate }}
+        </a>
+      }
+      <div class="system-config__session">
+        <span class="system-config__session-email">{{ auth.currentUser()?.email }}</span>
+        <span class="system-config__session-role">{{ auth.currentUser()?.role }}</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="system-config__layout">
+    <aside class="system-config__sidebar">
+      <div class="system-config__selector-row">
+        <app-config-selector
+          [configurations]="configurations()"
+          [selectedId]="selected()?.id ?? null"
+          (pick)="onSelect($event)"
+        />
+        <button
+          type="button"
+          class="system-config__new"
+          (click)="startCreate()"
+          [disabled]="mode() === 'create'"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          {{ 'systemConfig.createNew' | translate }}
+        </button>
+      </div>
+
+      @if (hasSelection() || mode() === 'create') {
+        <app-history-panel
+          [entries]="history()"
+          [loading]="historyLoading()"
+        />
+      }
+    </aside>
+
+    <section class="system-config__editor">
+      @if (mode() === 'view' && !hasSelection()) {
+        <div class="system-config__empty">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          <p>{{ 'systemConfig.emptyHint' | translate }}</p>
+        </div>
+      } @else {
+        <div class="system-config__fields">
+          @if (mode() === 'create') {
+            <label class="system-config__field">
+              <span>{{ 'systemConfig.keyLabel' | translate }}</span>
+              <input
+                type="text"
+                [value]="newKey()"
+                (input)="onKeyChange($any($event.target).value)"
+                placeholder="e.g. game_settings"
+                autocomplete="off"
+                [class.system-config__input--invalid]="keyError()"
+              />
+              @if (keyError(); as error) {
+                <small class="system-config__field-error">{{ error }}</small>
+              } @else {
+                <small>{{ 'systemConfig.keyHint' | translate }}</small>
+              }
+            </label>
+          } @else {
+            <div class="system-config__field-readonly">
+              <span class="system-config__field-label">{{ 'systemConfig.keyLabel' | translate }}</span>
+              <span class="system-config__field-value">{{ selected()?.key }}</span>
+              @if (selected()?.hasPendingRequest) {
+                <span class="system-config__sync system-config__sync--pending">
+                  <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+                  {{ 'systemConfig.pendingReview' | translate }}
+                </span>
+              } @else if (selected()?.available) {
+                <span class="system-config__sync system-config__sync--ok">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  {{ 'systemConfig.available' | translate }}
+                </span>
+              } @else {
+                <span class="system-config__sync">
+                  <span class="material-symbols-outlined" aria-hidden="true">sync_problem</span>
+                  {{ 'systemConfig.awaitingApproval' | translate }}
+                </span>
+              }
+            </div>
+
+            @if (pendingRequest()) {
+              <p class="system-config__notice">
+                {{ 'systemConfig.lockedNotice' | translate }}
+                @if (isAdmin()) {
+                  <a class="system-config__notice-link" routerLink="/config-requests">{{ 'systemConfig.reviewItNow' | translate }}</a>
+                }
+              </p>
+            }
+          }
+
+          <label class="system-config__field">
+            <span>{{ 'systemConfig.descriptionLabel' | translate }}</span>
+            <textarea
+              rows="2"
+              [value]="description()"
+              (input)="onDescriptionChange($any($event.target).value)"
+              placeholder="Short note about what this config controls"
+              [readOnly]="pendingRequest()"
+            ></textarea>
+          </label>
+
+          <app-json-editor
+            [value]="jsonText()"
+            [readOnly]="pendingRequest()"
+            (valueChange)="onJsonChange($event)"
+            (validityChange)="onJsonValidity($event)"
+            (save)="submit()"
+          />
+
+          @if (statusMessage()) {
+            <p class="system-config__status">{{ statusMessage() }}</p>
+          }
+          @if (errorMessage()) {
+            <p class="system-config__error" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <div class="system-config__actions">
+            @if (mode() === 'create') {
+              <button
+                type="button"
+                class="system-config__cancel"
+                (click)="cancelCreate()"
+                [disabled]="saving()"
+              >
+                {{ 'common.cancel' | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              class="system-config__submit"
+              [disabled]="!canSubmit()"
+              (click)="submit()"
+            >
+              {{ saving() ? ('systemConfig.working' | translate) : submitLabel() }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  </section>
+</main>

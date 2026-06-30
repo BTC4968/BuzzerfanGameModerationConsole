@@ -1,0 +1,18 @@
+<div class="input" [class]="'input--' + state()">
+  <div class="input__wrapper">
+    <input type="text" class="input__field" [disabled]="disabled()" [placeholder]="placeholder()" [value]="value()"
+      (input)="value.set($event.target.value)" aria-label="Text input" />
+
+    @if (value() && !disabled() && !doneClear()) {
+    <button type="button" class="input__clear" (click)="onClear()" [attr.aria-label]="ariaLabel()">
+      <span class="material-symbols-outlined input__clear-icon" aria-hidden="true">
+        {{ iconMap[state()] }}
+      </span>
+    </button>
+    }
+  </div>
+
+  @if (helperText()) {
+  <span class="input__helper">{{ helperText() }}</span>
+  }
+</div>

@@ -1,0 +1,175 @@
+.entity-header {
+  height: 100%;
+}
+
+.entity-header {
+  display: grid;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  &__main {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  &__badge {
+    display: block;
+    width: 32px;
+    height: 32px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  &__emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+
+    &--fallback {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__text {
+    display: grid;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  &__onboarded {
+    justify-self: end;
+  }
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: end;
+  }
+
+  &__action {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+
+    &:hover {
+      background: var(--color-hover);
+      border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+    }
+
+    app-sports-icon {
+      font-size: 16px;
+    }
+
+    &--edit {
+      padding: 7px 8px;
+    }
+
+    &--on {
+      border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+      background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+    }
+  }
+
+  &__action-label {
+    line-height: 1;
+  }
+
+  &__meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__meta-item {
+    display: grid;
+    gap: 2px;
+  }
+
+  &__meta-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    font-weight: 600;
+  }
+
+  &__meta-value {
+    font-size: 0.85rem;
+    color: var(--color-text);
+  }
+
+  &__meta-value--swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 640px) {
+    padding: 14px 16px;
+    gap: 14px;
+
+    &__main {
+      grid-template-columns: auto 1fr;
+      row-gap: 10px;
+    }
+
+    &__actions {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+      flex-wrap: wrap;
+    }
+
+    &__action-label {
+      display: none;
+    }
+
+    &__action--edit {
+      padding: 7px 10px;
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<nav class="breadcrumbs" [attr.aria-label]="'sports.hierarchy' | translate">
+  @for (crumb of crumbs(); track crumb.label) {
+    @if (crumb.link !== null) {
+      <a class="breadcrumbs__crumb" [routerLink]="crumb.link">{{ crumb.label }}</a>
+    } @else {
+      <span class="breadcrumbs__crumb breadcrumbs__crumb--current" aria-current="page">
+        {{ crumb.label }}
+      </span>
+    }
+  }
+</nav>

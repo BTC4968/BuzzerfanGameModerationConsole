@@ -1,0 +1,38 @@
+<section class="segmented-button-styleguide">
+  <h2 class="text-headline-large">Segmented Button</h2>
+
+  <!-- Two Options (Default) -->
+  <div class="segmented-button-styleguide__subsection">
+    <h3 class="text-headline-small">Primary</h3>
+    <div class="segmented-button-styleguide__demo">
+      <app-segmented-button variant="primary" [options]="options" [(selectedValue)]="selectedValue">
+      </app-segmented-button>
+    </div>
+    <pre class="segmented-button-styleguide__code"><code [innerText]="basicCode"></code></pre>
+  </div>
+
+  <!-- Multiple Options -->
+  <div class="segmented-button-styleguide__subsection">
+    <h3 class="text-headline-small">Secondary</h3>
+    <div class="segmented-button-styleguide__demo">
+      <app-segmented-button variant="secondary" [options]="[
+          { value: 'tab1', label: 'Tab 1' },
+          { value: 'tab2', label: 'Tab 2' },
+          { value: 'tab3', label: 'Tab 3' }
+        ]" [(selectedValue)]="selectedValue">
+      </app-segmented-button>
+    </div>
+    <pre class="segmented-button-styleguide__code"><code [innerText]="multipleCode"></code></pre>
+  </div>
+
+  <!-- Disabled -->
+  <div class="segmented-button-styleguide__subsection">
+    <h3 class="text-headline-small">Disabled</h3>
+    <div class="segmented-button-styleguide__demo">
+      <app-segmented-button variant="secondary" [options]="options" [(selectedValue)]="selectedValue" [disabled]="true">
+      </app-segmented-button>
+    </div>
+    <pre class="segmented-button-styleguide__code"><code [innerText]="disabledCode"></code></pre>
+  </div>
+
+</section>

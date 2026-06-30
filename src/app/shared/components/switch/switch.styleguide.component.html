@@ -1,0 +1,19 @@
+<section class="switch-styleguide">
+  <h2 class="text-headline-large">Switch</h2>
+
+  <div class="switch-styleguide__subsection">
+    <h3 class="text-headline-small">Interactive - click to toggle</h3>
+    <div class="switch-styleguide__demo">
+      <!-- ON state -->
+      <app-switch
+        [(checked)]="onState"
+      />
+      <!-- OFF state -->
+      <app-switch
+        [disabled]="true"
+        [(checked)]="offState"
+      />
+    </div>
+    <pre class="switch-styleguide__code"><code [innerText]="interactiveCode"></code></pre>
+  </div>
+</section>

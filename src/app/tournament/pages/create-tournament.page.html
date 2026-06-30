@@ -1,0 +1,130 @@
+<section class="tournament-page">
+  <div class="tournament-page__kpis">
+    <app-kpi-tile [label]="'tournament.create.selectedClubs' | translate" [value]="selectedClubs().length" />
+    <app-kpi-tile
+      [label]="'tournament.create.formatLabel' | translate"
+      [value]="formatLabel()"
+      [compact]="true"
+    />
+    <app-kpi-tile [label]="'tournament.create.leagues' | translate" [value]="selectedLeagues()" />
+    <app-kpi-tile [label]="'tournament.create.clubsTotal' | translate" [value]="totalClubs()" />
+  </div>
+
+  <div class="tournament-page__toolbar">
+    <label class="tournament-page__field">
+      <span class="tournament-page__label">{{ 'tournament.create.nameLabel' | translate }}</span>
+      <input
+        type="text"
+        class="tournament-page__input"
+        [value]="tournamentName()"
+        (input)="onNameInput($event)"
+        (blur)="onNameBlur()"
+        [disabled]="!isAdmin()"
+        [attr.aria-invalid]="nameError() !== null"
+        [attr.aria-describedby]="nameDescribedBy()"
+      />
+      <small id="tournament-name-hint" class="tournament-page__field-hint">{{ 'tournament.create.nameHint' | translate }}</small>
+      @if (nameError()) {
+        <small id="tournament-name-error" class="tournament-page__error" role="alert">{{ nameError() }}</small>
+      }
+    </label>
+
+    <div class="tournament-page__format-panel">
+      <div class="tournament-page__field tournament-page__field--format">
+        <span class="tournament-page__label">{{ 'tournament.create.formatLabel' | translate }}</span>
+        <app-dropdown
+          [options]="formatOptions()"
+          [selectedValue]="format()"
+          (selectedValueChange)="onFormatChange($event)"
+          [disabled]="!isAdmin()"
+          [placeholder]="'tournament.create.formatLabel' | translate"
+        />
+      </div>
+
+      <small class="tournament-page__field-hint">
+        @if (format() === 'group_knockout') {
+          {{ 'tournament.create.formatGroupsCopy' | translate }}
+        } @else {
+          {{ 'tournament.create.formatKnockoutCopy' | translate }}
+        }
+      </small>
+
+        @if (format() === 'group_knockout') {
+        <div class="tournament-page__format-settings">
+          <label class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.create.groupsLabel' | translate }}</span>
+            <input
+              type="number"
+              min="1"
+              class="tournament-page__input"
+              [value]="tournament.numGroups()"
+              (input)="onNumGroupsInput($event)"
+              [disabled]="!isAdmin()"
+            />
+          </label>
+          <label class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.create.advancePerGroupLabel' | translate }}</span>
+            <input
+              type="number"
+              min="1"
+              class="tournament-page__input"
+              [value]="tournament.advancePerGroup()"
+              (input)="onAdvancePerGroupInput($event)"
+              [disabled]="!isAdmin()"
+            />
+          </label>
+          @if (formatError()) {
+            <small class="tournament-page__error" role="alert">{{ formatError() }}</small>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="tournament-page__form-actions">
+      <p class="tournament-page__selection">{{ selectionSummary() }}</p>
+      @if (clubError()) {
+        <p class="tournament-page__error" role="alert">{{ clubError() }}</p>
+      }
+      <button type="button" class="tournament-page__submit" [disabled]="isSubmitting() || !isAdmin()" (click)="createTournament()">
+        {{ submitLabel() }}
+      </button>
+    </div>
+  </div>
+
+  <section class="tournament-page__section">
+    <div class="tournament-page__section-header">
+      <div>
+        <h2 class="tournament-page__section-title">{{ 'tournament.create.pickClubs' | translate }}</h2>
+        <p class="tournament-page__section-subtitle">{{ 'tournament.create.pickClubsCopy' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="tournament-page__table">
+      <div class="tournament-page__row tournament-page__row--head tournament-page__row--clubs">
+        <span>{{ 'tournament.create.club' | translate }}</span>
+        <span>{{ 'tournament.create.league' | translate }}</span>
+        <span>{{ 'tournament.create.city' | translate }}</span>
+        <span>{{ 'tournament.create.status' | translate }}</span>
+      </div>
+      @for (club of clubs(); track club.id) {
+        <button
+          type="button"
+          class="tournament-page__row tournament-page__row--link tournament-page__row--clubs tournament-page__row--club"
+          [class.tournament-page__row--selected]="club.selected"
+          (click)="toggleClub(club.id)"
+          [disabled]="!isAdmin()"
+          [attr.aria-pressed]="club.selected"
+        >
+          <span class="tournament-page__cell-strong">{{ club.name }}</span>
+          <span>{{ club.league }}</span>
+          <span class="tournament-page__cell-muted">{{ club.city }}</span>
+          <span class="tournament-page__actions">
+            <span class="tournament-page__chip tournament-page__chip--inline">
+              {{ club.selected ? ('tournament.create.selectedStatus' | translate) : ('tournament.create.addStatus' | translate) }}
+            </span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+</section>

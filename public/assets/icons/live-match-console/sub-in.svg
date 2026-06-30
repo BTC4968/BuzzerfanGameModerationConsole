@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="subInFill" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d8ffe6"/>
+      <stop offset="0.5" stop-color="#46c97a"/>
+      <stop offset="1" stop-color="#16944e"/>
+    </linearGradient>
+    <linearGradient id="subInEdge" x1="5" y1="5" x2="19" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f3fff7"/>
+      <stop offset="1" stop-color="#0f6f3b"/>
+    </linearGradient>
+  </defs>
+  <path d="M18.3 12H9.9" stroke="url(#subInFill)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M11.5 7.2 5.8 12l5.7 4.8" fill="none" stroke="url(#subInFill)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18.3 12H9.9" stroke="url(#subInEdge)" stroke-width="0.7" stroke-linecap="round" opacity=".55"/>
+  <path d="M11.5 7.2 5.8 12l5.7 4.8" fill="none" stroke="url(#subInEdge)" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+</svg>

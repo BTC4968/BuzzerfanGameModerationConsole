@@ -1,0 +1,85 @@
+<section class="accounts">
+  <ul class="accounts__list">
+    @for (card of cards(); track trackByPlatform($index, card)) {
+      <li
+        class="accounts__item-wrap"
+        [class.accounts__item-wrap--expanded]="expandedInline() === card.platform"
+      >
+      <div
+        class="accounts__item"
+        [class.accounts__item--demo]="card.mode === 'DEMO'"
+        [class.accounts__item--pending]="card.mode === 'PENDING'"
+      >
+        <div class="accounts__meta">
+          <div class="accounts__platform">
+            <span class="accounts__name">{{ card.label }}</span>
+            <span
+              class="accounts__tier"
+              [class.accounts__tier--demo]="card.mode === 'DEMO'"
+              [class.accounts__tier--pending]="card.mode === 'PENDING'"
+            >
+              {{ card.mode === 'REAL' ? ('publishing.mode.real' | translate) : card.mode === 'DEMO' ? ('publishing.mode.demoShort' | translate) : card.mode === 'SHARE' ? ('publishing.mode.shareLink' | translate) : ('publishing.mode.pendingReview' | translate) }}
+            </span>
+            @if (card.pending) {
+              <span class="accounts__status">{{ 'publishing.accounts.awaiting' | translate }}</span>
+            } @else {
+              <span class="accounts__status" [class.accounts__status--on]="card.connected">
+                {{ card.connected ? ('publishing.status.connected' | translate) : ('publishing.status.notConnected' | translate) }}
+              </span>
+            }
+          </div>
+          <span class="accounts__scopes">{{ card.scopeSummary }}</span>
+          @if (card.connected) {
+            <span class="accounts__since">
+              {{ card.displayName }} &middot; {{ 'publishing.accounts.since' | translate }} {{ formatConnectedAt(card.connectedAt) }}
+            </span>
+          }
+        </div>
+
+        <div class="accounts__actions">
+          <button
+            type="button"
+            class="accounts__btn accounts__btn--ghost accounts__btn--icon"
+            [class.accounts__btn--active]="expandedInline() === card.platform"
+            (click)="onOpenGuide(card.platform)"
+            [attr.aria-label]="('publishing.guide.howToConnect' | translate) + ' ' + card.label"
+            [attr.aria-expanded]="expandedInline() === card.platform"
+            [attr.title]="'publishing.guide.howToConnect' | translate"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ expandedInline() === card.platform ? 'close' : 'help' }}
+            </span>
+          </button>
+          @if (card.pending) {
+            <span class="accounts__pending">{{ 'publishing.accounts.comingSoon' | translate }}</span>
+          } @else if (card.connected) {
+            <button
+              type="button"
+              class="accounts__btn accounts__btn--ghost"
+              [disabled]="busy() !== null"
+              (click)="onDisconnect(card.platform)"
+            >
+              {{ busy() === card.platform ? ('publishing.accounts.disconnecting' | translate) : ('publishing.accounts.disconnect' | translate) }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="accounts__btn"
+              [disabled]="busy() !== null"
+              (click)="onConnect(card.platform)"
+            >
+              {{ busy() === card.platform ? ('publishing.accounts.connecting' | translate) : ('publishing.connectAccount' | translate) }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (expandedInline() === card.platform) {
+        <div class="accounts__inline-guide">
+          <app-connection-guide [platform]="card.platform" (closed)="closeInlineGuide()" />
+        </div>
+      }
+      </li>
+    }
+  </ul>
+</section>

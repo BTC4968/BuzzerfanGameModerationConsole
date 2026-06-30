@@ -1,0 +1,13 @@
+<header class="page-header">
+  <h1 class="page-header__title">{{ 'lmc.setupTitle' | translate }}</h1>
+  <p class="page-header__subtitle">{{ 'lmc.setupSubtitle' | translate }}</p>
+</header>
+
+<app-match-setup-panel
+  [setup]="setup.setupView()"
+  (leagueChange)="setLeague($event)"
+  (divisionChange)="setDivision($event)"
+  (homeClubChange)="setHomeClub($event)"
+  (awayClubChange)="setAwayClub($event)"
+  (initializeMatch)="loadSelectedMatch()"
+/>

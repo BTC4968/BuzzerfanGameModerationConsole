@@ -1,0 +1,565 @@
+@use '../../../admin/shared/admin-page.scss';
+@use '../squad/squad.page.scss';
+@use '../arenas/arenas.page.scss';
+
+.arena-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.arena-details-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: all 120ms ease;
+
+    &:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+      border-color: var(--color-text-subtle);
+    }
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+}
+.detail-card__edit-button{
+    background: none;
+    cursor: pointer;
+    margin: 0px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--color-border);
+    padding: 8px;
+    border-radius: 10px;
+}
+.arena-details-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.arena-details-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.profile-card{
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 12px;
+}
+.detail-card__live-arena{
+    display: flex;
+    position: absolute;
+    bottom: 8px;
+    justify-content: space-between;
+    width: 100%;
+    padding: 7px;
+}
+.arena-video-frame {
+  width: 100%;
+  height: 400px;
+  border: 0;
+}
+.arena-details-full {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Arena Details Visual Card */
+.detail-card {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px;
+  }
+
+  &__edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+
+  &__banner {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--color-border);
+  }
+
+  &__banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__live-badge {
+    background: rgba(19, 21, 21, 0.75);
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 100%;
+    color: var(--color-text);
+    
+  }
+
+  &__title-text {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 100%;
+    color: var(--color-text);
+  }
+
+  &__venue-text {
+    margin: 0 0 16px;
+    font-size: 10px;
+    line-height: 100%;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  &__description {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: var(--color-text-muted);
+  }
+
+  &__parties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding-top: 15px;
+  }
+
+  &__party {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 40%;
+  }
+
+  &__party-label {
+    font-size: 10px;
+    line-height: 100%;
+    font-weight: 400;
+    color: var(--color-text-subtle);
+    letter-spacing: 0.05em;
+  }
+
+  &__party-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 100%;
+      color: var(--color-text-subtle);
+    }
+  }
+
+  &__participant-crests {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__mini-crest {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-block;
+
+    &.org-crest {
+      background: #3b82f6;
+      border: 1px solid var(--color-surface);
+      z-index: 2;
+    }
+
+    &.away-crest {
+      background: #f59e0b;
+      border: 1px solid var(--color-surface);
+      z-index: 1;
+      margin-left: -13px;
+    }
+  }
+}
+
+/* Social Generator Stub */
+.social-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.social-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #131515;
+
+  &__avatar-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(var(--color-accent-rgb, 99, 102, 241), 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-accent);
+  }
+
+  &__icon {
+    font-size: 18px;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  &__date {
+    font-size: 0.725rem;
+    color: var(--color-text-subtle);
+  }
+}
+
+/* Sponsor Module Stub */
+.sponsor-card {
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  &__edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+.sponsor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sponsor-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #131515;
+  
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__level {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  &__desc {
+    margin: 0;
+    font-size: 0.775rem;
+    color: var(--color-text-muted);
+  }
+
+  &__cost {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+/* Mapper Details Full Width Grid */
+.mapper-card {
+  min-width: 0;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+}
+  .arena_table_header{
+    background: #131515;
+  }
+.mapper-table {
+  max-width: 100%;
+  border: none;
+
+  &__row {
+    grid-template-columns: 1fr 2fr 2.5fr 1fr 2fr;
+  }
+
+
+  &__player-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-size: 0.875rem;
+      color: var(--color-text);
+    }
+
+    small {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  &__action-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--color-text);
+  }
+}
+
+.arena-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+  }
+
+  &__panel {
+    position: relative;
+    z-index: 1;
+    width: min(520px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--color-border);
+
+    h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+  }
+
+  &__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+  }
+
+  &__tier {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-subtle);
+    }
+
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font: inherit;
+      font-size: 0.85rem;
+
+      &:focus {
+        outline: none;
+        border-color: var(--color-accent, #6366f1);
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .mapper-table {
+    overflow-x: auto;
+  }
+
+  .mapper-table__row {
+    min-width: 680px;
+  }
+}
+  .profile-card__title {
+    font-size: 16px;
+    line-height: 1.3;
+
+  }
+
+// Narrow screens: stop the card headers (title + action button) from
+// overflowing, let the long card titles breathe, and give the mapper CTA
+// the full row so it stays tappable.
+@media (max-width: 640px) {
+  .detail-card__header,
+  .sponsor-card__header,
+  .mapper-card__header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profile-card__title {
+    font-size: 16px;
+    line-height: 1.3;
+
+  }
+
+  .detail-card__parties {
+    gap: 18px;
+  }
+
+  .sponsor-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mapper-card__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

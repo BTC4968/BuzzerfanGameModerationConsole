@@ -1,0 +1,76 @@
+@if (palette.isOpen()) {
+  <div
+    class="command-palette"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'shell.commandPalette.ariaLabel.dialog' | translate"
+  >
+    <button
+      type="button"
+      class="command-palette__backdrop"
+      [attr.aria-label]="'shell.commandPalette.ariaLabel.closeDialog' | translate"
+      (click)="onBackdrop()"
+    ></button>
+
+    <div class="command-palette__dialog">
+      <div class="command-palette__input-row">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          #input
+          type="text"
+          class="command-palette__input"
+          [placeholder]="'shell.commandPalette.placeholder' | translate"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="palette.query()"
+          (input)="onInput($event)"
+        />
+        <kbd class="command-palette__hint">Esc</kbd>
+      </div>
+
+      @if (isLoading()) {
+        <div class="command-palette__loading" role="status" aria-live="polite">
+          <span class="command-palette__spinner" aria-hidden="true"></span>
+          <span>{{ 'shell.commandPalette.loading' | translate }}</span>
+        </div>
+      } @else if (groupedResults().length === 0) {
+        <div class="command-palette__empty" role="status" aria-live="polite">
+          <span class="material-symbols-outlined command-palette__empty-icon" aria-hidden="true">search_off</span>
+          <div class="command-palette__empty-text">{{ 'shell.commandPalette.noResults' | translate }}</div>
+        </div>
+      } @else {
+        <ul #list class="command-palette__list">
+          @for (group of groupedResults(); track group.group) {
+            <li class="command-palette__group">
+              <div class="command-palette__group-label">{{ group.group }}</div>
+              <ul class="command-palette__items">
+                @for (command of group.items; track command.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="command-palette__item"
+                      [class.command-palette__item--active]="isActive(command)"
+                      [attr.aria-selected]="isActive(command)"
+                      (click)="onSelect(command)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">
+                        {{ command.icon }}
+                      </span>
+                      <span class="command-palette__item-label">{{ command.label | translate }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="command-palette__footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> {{ 'shell.commandPalette.hint.navigate' | translate }}</span>
+        <span><kbd>↵</kbd> {{ 'shell.commandPalette.hint.select' | translate }}</span>
+        <span><kbd>Esc</kbd> {{ 'shell.commandPalette.hint.close' | translate }}</span>
+      </div>
+    </div>
+  </div>
+}

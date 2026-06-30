@@ -1,0 +1,121 @@
+<section class="lab">
+  <header class="lab__header">
+    <div>
+      <h1>Detection Lab</h1>
+      <p class="lab__subtitle">
+        COCO-SSD object detection on the Vercel Blob match clip. Press play - boxes
+        and per-frame records accumulate as it runs.
+      </p>
+    </div>
+
+    <div class="lab__controls">
+      <label class="lab__model">
+        <span class="lab__model-label">Model</span>
+        <select
+          [value]="selectedModelId()"
+          (change)="onModelChange($any($event.target).value)"
+          [disabled]="status() === 'loading-model' || status() === 'sampling'"
+        >
+          @for (option of modelOptions; track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="lab__status" [attr.data-state]="status()">
+        @switch (status()) {
+          @case ('loading-model') {
+            <span class="dot"></span> Loading {{ selectedModel().label }}…
+          }
+          @case ('ready') {
+            <span class="dot"></span> Ready - press play
+          }
+          @case ('sampling') {
+            <span class="dot"></span> Sampling…
+          }
+          @case ('error') {
+            <span class="dot"></span> {{ errorMessage() }}
+          }
+        }
+      </div>
+    </div>
+  </header>
+
+  <p class="lab__model-hint">{{ selectedModel().description }}</p>
+
+  <div class="lab__body">
+    <div class="lab__stage">
+      <!-- crossorigin="anonymous" is REQUIRED: without it the WebGL read of the
+           video frame taints the canvas and detect() throws a security error. -->
+      <video
+        #video
+        class="lab__video"
+        [src]="videoSrc"
+        crossorigin="anonymous"
+        controls
+        playsinline
+      ></video>
+      <canvas #canvas class="lab__overlay"></canvas>
+    </div>
+
+    <aside class="lab__panel">
+      <div class="lab__metrics">
+        <div class="metric">
+          <span class="metric__value">{{ frameSampleCount() }}</span>
+          <span class="metric__label">frames sampled</span>
+        </div>
+        <div class="metric">
+          <span class="metric__value">{{ totalDetections() }}</span>
+          <span class="metric__label">total records</span>
+        </div>
+        <div class="metric">
+          <span class="metric__value">{{ lastInferenceMs() }}<small>ms</small></span>
+          <span class="metric__label">last inference</span>
+        </div>
+        <div class="metric">
+          <span class="metric__value">{{ currentFrame().length }}</span>
+          <span class="metric__label">this frame</span>
+        </div>
+      </div>
+
+      <div class="lab__actions">
+        <button type="button" (click)="downloadDetections()" [disabled]="!totalDetections()">
+          Download JSON
+        </button>
+        <button type="button" (click)="resetDetections()" [disabled]="!totalDetections()">
+          Reset
+        </button>
+      </div>
+
+      <h2 class="lab__panel-title">Current frame</h2>
+      @if (currentFrame().length) {
+        <table class="lab__table">
+          <thead>
+            <tr>
+              <th>type</th>
+              <th>x</th>
+              <th>y</th>
+              <th>w</th>
+              <th>h</th>
+              <th>conf</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of currentFrame(); track $index) {
+              <tr>
+                <td>{{ d.object_type }}</td>
+                <td>{{ d.x }}</td>
+                <td>{{ d.y }}</td>
+                <td>{{ d.w }}</td>
+                <td>{{ d.h }}</td>
+                <td>{{ d.confidence | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="lab__empty">No detections in the latest sample.</p>
+      }
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,14 @@
+<button
+  type="button"
+  [disabled]="disabled()"
+  class="nav-bar-icon"
+  [class.nav-bar-icon--active]="active()"
+  [class.nav-bar-icon--disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? label() ?? icon()">
+
+  <span class="nav-bar-icon__icon material-symbols-outlined" aria-hidden="true">{{ icon() }}</span>
+
+  @if (label()) {
+    <span class="nav-bar-icon__label">{{ label() }}</span>
+  }
+</button>

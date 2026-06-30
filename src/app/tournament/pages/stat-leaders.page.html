@@ -1,0 +1,65 @@
+<section class="tournament-page">
+  <div class="tournament-page__kpis">
+    <app-kpi-tile [label]="'tournament.leaders.leaders' | translate" [value]="leaders().length" />
+    <app-kpi-tile [label]="'tournament.leaders.topPlayer' | translate" [value]="topPlayer()" />
+    <app-kpi-tile [label]="'tournament.leaders.bestGoalkeeper' | translate" [value]="bestGoalkeeper()" />
+    <app-kpi-tile [label]="'tournament.leaders.bestAssists' | translate" [value]="bestAssists()" />
+  </div>
+
+  @if (isLoading()) {
+    <div class="tournament-page__empty">Loading leaders...</div>
+  } @else if (isEmpty()) {
+    <div class="tournament-page__empty">{{ 'tournament.leaders.empty' | translate }}</div>
+  } @else if (!hasLeaders()) {
+    <div class="tournament-page__empty">{{ 'tournament.leaders.empty' | translate }}</div>
+  } @else {
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.leaders.highlightTitle' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.leaders.highlightCopy' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="tournament-page__leader-highlights">
+        @for (leader of topLeaders(); track leader.category) {
+          <article class="tournament-page__leader-card">
+            <span class="tournament-page__leader-chip">{{ leader.category }}</span>
+            <strong class="tournament-page__leader-player">{{ leader.player }}</strong>
+            <span class="tournament-page__leader-club">{{ tournament.resolveClubName(leader.clubId) }}</span>
+            <span class="tournament-page__leader-value">{{ leader.value }}</span>
+            <p class="tournament-page__leader-note">{{ leader.note }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.leaders.tableTitle' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.leaders.tableCopy' | translate }}</p>
+        </div>
+      </div>
+
+      <div class="tournament-page__table">
+        <div class="tournament-page__row tournament-page__row--head tournament-page__row--leader">
+          <span>{{ 'tournament.leaders.category' | translate }}</span>
+          <span>{{ 'tournament.leaders.player' | translate }}</span>
+          <span>{{ 'tournament.leaders.club' | translate }}</span>
+          <span>{{ 'tournament.leaders.value' | translate }}</span>
+          <span>{{ 'tournament.leaders.note' | translate }}</span>
+        </div>
+        @for (leader of leaders(); track leader.category) {
+          <div class="tournament-page__row tournament-page__row--leader">
+            <span class="tournament-page__cell-muted">{{ leader.category }}</span>
+            <span class="tournament-page__cell-strong">{{ leader.player }}</span>
+            <span>{{ tournament.resolveClubName(leader.clubId) }}</span>
+            <span class="tournament-page__cell-strong">{{ leader.value }}</span>
+            <span class="tournament-page__cell-muted">{{ leader.note }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</section>

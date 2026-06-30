@@ -1,0 +1,214 @@
+.admin-page {
+  display: grid;
+  gap: 18px;
+  max-width: 1180px;
+  margin: 24px auto;
+  padding: 8px;
+  color: var(--color-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__metrics {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__metric {
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    min-width: 120px;
+
+    &-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+
+    &-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  &__search {
+    flex: 1 1 220px;
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+
+    &:focus {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -1px;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__chip {
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: background 120ms ease;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &--active {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      border-color: transparent;
+    }
+  }
+
+  &__table {
+    display: grid;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  &__row {
+    display: grid;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.875rem;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &--head {
+      background: var(--color-surface);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+  }
+
+  &__cell-strong {
+    font-weight: 600;
+  }
+
+  &__cell-muted {
+    color: var(--color-text-muted);
+  }
+
+  &__pill {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-hover);
+    color: var(--color-text-muted);
+    font-weight: 600;
+
+    &--success {
+      background: rgba(40, 167, 69, 0.15);
+      color: var(--color-success);
+    }
+
+    &--warn {
+      background: rgba(255, 180, 20, 0.15);
+      color: #d18b00;
+    }
+
+    &--danger {
+      background: rgba(220, 53, 69, 0.15);
+      color: #d9374a;
+    }
+  }
+
+  &__btn {
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &--primary {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      border-color: transparent;
+
+      &:hover {
+        opacity: 0.9;
+        background: var(--color-accent);
+      }
+    }
+
+    &--danger {
+      color: #d9374a;
+    }
+  }
+
+  &__empty {
+    padding: 32px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+}

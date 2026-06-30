@@ -1,0 +1,224 @@
+.tournament-page__row--clubs {
+  --tournament-row-grid-template: minmax(180px, 1.6fr) 1fr 1fr 80px;
+  --tournament-row-min-width: 600px;
+}
+
+.tournament-page__format-panel {
+  display: grid;
+  gap: 10px;
+  min-width: min(420px, 100%);
+  flex: 1 1 320px;
+}
+
+.tournament-page__format-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-width: 280px;
+}
+
+.tournament-page__field-hint {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.tournament-page__field--format {
+  position: relative;
+  min-width: 0;
+  flex: 0 1 320px;
+}
+
+.tournament-page__select-wrap {
+  position: relative;
+}
+
+.tournament-page__select-wrap::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background-color: var(--color-text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20' width='20' viewBox='0 -960 960 960'%3E%3Cpath fill='%23000' d='M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='20' width='20' viewBox='0 -960 960 960'%3E%3Cpath fill='%23000' d='M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+}
+
+.tournament-page__select {
+  appearance: none;
+  min-height: 42px;
+  min-width: 0;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: 0 38px 0 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  color-scheme: var(--color-scheme);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-text-subtle);
+    background-color: var(--color-hover);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(255, 180, 20, 0.2);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+
+.tournament-page__row--club {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  > * {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+.tournament-page__chip--inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  min-width: 76px;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.tournament-page__row--selected {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.tournament-page__row--head.tournament-page__row--clubs > * {
+  justify-content: center;
+  text-align: center;
+}
+
+.tournament-page__row--clubs .tournament-page__actions {
+  width: 100%;
+  justify-content: center;
+}
+
+.tournament-page__form-actions {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  margin-left: auto;
+  justify-items: end;
+}
+
+.tournament-page__selection {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.tournament-page__error {
+  margin: 0;
+  color: var(--color-danger);
+  color: color-mix(in srgb, var(--color-danger) 72%, var(--color-text));
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.tournament-page__submit {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease,
+    opacity 120ms ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.72;
+    transform: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .tournament-page__toolbar {
+    align-items: stretch;
+  }
+
+  .tournament-page__format-panel {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tournament-page__format-settings {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tournament-page__form-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-items: start;
+  }
+
+  .tournament-page__selection {
+    text-align: left;
+  }
+}
+
+@media (max-width: 980px) {
+  .tournament-page {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .tournament-page__row--clubs {
+    --tournament-row-min-width: 600px;
+  }
+
+  .tournament-page__format-panel {
+    gap: 8px;
+  }
+
+  .tournament-page__format-settings {
+    grid-template-columns: 1fr;
+  }
+}

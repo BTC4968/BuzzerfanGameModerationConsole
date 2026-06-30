@@ -1,0 +1,238 @@
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/Poppins/Poppins-Regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/Poppins/Poppins-Bold.ttf') format('truetype');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+:root {
+  --color-primary: #007acc;
+  --color-secondary: #6c757d;
+  --color-accent: #ffb414;
+  --color-success: #28a745;
+  --color-danger: #dc3545;
+  --color-warning: #ffc107;
+
+  /*new colors*/
+  --color-dark: #131515;
+  --color-dark-lighter: #212121;
+  --color-white: #ffffff;
+  --color-red: #ec193c;
+  --color-gray: #3e3e3e;
+  --color-green: #2ed368;
+  --color-orange: #ff5b14;
+  --color-gray-light: rgba(255, 255, 255, 0.1);
+
+  --color-input-bg-error: rgba(236, 25, 60, 0.2);
+  --color-button-border: rgba(255, 255, 255, 0.24);
+  --color-button-gray-bg: rgba(255, 255, 255, 0.24);
+  --color-helper: rgba(255, 255, 255, 0.54);
+  --color-input-bg: rgba(255, 255, 255, 0.03);
+  --color-input-button-dark: rgba(255, 255, 255, 0.24);
+  --color-text-disabled: rgba(255, 255, 255, 0.24);
+  /* ===========  */
+
+  --color-app-bg: #000000;
+  --color-surface: #000000;
+  --color-surface-overlay: rgba(0, 0, 0, 0.78);
+  --color-overlay-bg: rgba(0, 0, 0, 0.5);
+  --color-shadow-base: #000000;
+
+  --color-text: #ffffff;
+  --color-text-muted: rgba(255, 255, 255, 0.6);
+  --color-text-subtle: rgba(255, 255, 255, 0.45);
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-hover: rgba(255, 255, 255, 0.08);
+  --color-on-accent: #111111;
+  --color-table-row-bg: color-mix(in srgb, var(--color-surface) 92%, var(--color-text) 8%);
+  --color-table-row-alt-bg: color-mix(in srgb, var(--color-surface) 84%, var(--color-text) 16%);
+  --color-table-row-hover-bg: color-mix(in srgb, var(--color-surface) 76%, var(--color-text) 24%);
+  --color-table-head-bg: color-mix(in srgb, var(--color-surface) 88%, var(--color-text) 12%);
+
+  --color-scheme: dark;
+
+  --panel-width: 393px;
+  --backdrop-blur: blur(16px);
+
+  --color-login-page-bg-start: #000000;
+  --color-login-page-bg-end: #000000;
+  --color-login-card-bg: #000000;
+  --color-login-card-outline: rgba(255, 255, 255, 0.28);
+  --color-login-card-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  --color-login-primary-bg: #de1637;
+  --color-login-primary-bg-hover: #ff2d52;
+  --color-login-primary-text: #ffffff;
+  --color-login-secondary-bg: #181818;
+  --color-login-secondary-bg-hover: #1e1e1e;
+  --color-login-secondary-outline: rgba(255, 255, 255, 0.26);
+  --color-login-secondary-outline-hover: rgba(255, 255, 255, 0.32);
+  --color-login-input-bg: #0b0b0b;
+  --color-login-input-bg-focus: #101010;
+  --color-login-input-outline: rgba(255, 255, 255, 0.1);
+  --color-login-input-outline-focus: rgba(255, 255, 255, 0.18);
+  --color-login-error-background: rgba(255, 61, 97, 0.09);
+  --color-login-error-outline: rgba(255, 61, 97, 0.28);
+  --color-login-error-text: #ffd9e0;
+  --color-login-brand-title: #f3f4f5;
+  --color-login-brand-subtitle: #ffb71b;
+  --color-login-button-outline: rgba(255, 255, 255, 0.12);
+  --color-login-button-outline-hover: rgba(255, 255, 255, 0.12);
+  --color-login-focus-outline: rgba(255, 180, 20, 0.55);
+  --color-login-back-hover-bg: rgba(255, 255, 255, 0.05);
+  --color-login-muted-text: rgba(255, 255, 255, 0.82);
+  --color-login-placeholder-text: rgba(255, 255, 255, 0.7);
+  --color-login-button-shadow-hover: rgba(0, 0, 0, 0.45);
+  --color-login-button-shadow-secondary: rgba(255, 255, 255, 0.12);
+  --color-login-button-shadow-secondary-hover: rgba(255, 255, 255, 0.34);
+
+  /*font-family*/
+  --font-family-heading: 'Poppins';
+  --font-family-body: 'Inter';
+
+  /*fonts*/
+  --font-display-large: 700 56px/68px var(--font-family-heading);
+  --font-display-medium: 700 48px/54px var(--font-family-heading);
+  --font-display-medium-light: 300 48px/54px var(--font-family-heading);
+  --font-display-small: 700 36px/44px var(--font-family-heading);
+  --font-display-small-light: 300 36px/44px var(--font-family-heading);
+
+  --font-headline-large: 700 32px/40px var(--font-family-heading);
+  --font-headline-medium: 700 24px/32px var(--font-family-heading);
+  --font-headline-small: 700 18px/24px var(--font-family-heading);
+
+  --font-title-large: 400 16px/1 var(--font-family-body);
+  --font-title-large-bold: 700 16px/1 var(--font-family-body);
+  --font-title-small: 400 14px/1 var(--font-family-body);
+  --font-title-caps: 400 10px/1 var(--font-family-body);
+  --font-title-caps-small: 400 8px/1 var(--font-family-body);
+
+  --font-label-large: 400 12px/1 var(--font-family-body);
+  --font-label-large-bold: 700 12px/1 var(--font-family-body);
+  --font-label-large-medium: 500 14px/1 var(--font-family-body);
+  --font-label-small: 400 10px/1 var(--font-family-body);
+  --font-label-small-bold: 700 10px/1 var(--font-family-body);
+  --font-label-graph: 400 6px/1 var(--font-family-body);
+
+  --font-button-label-large: 600 15px/22px var(--font-family-body);
+  --font-button-label-small: 600 10px/14px var(--font-family-body);
+
+  --font-body-large: 400 16px/22px var(--font-family-body);
+  --font-body-large-bold: 700 16px/22px var(--font-family-body);
+  --font-body-small: 400 14px/20px var(--font-family-body);
+  --font-body-small-bold: 700 14px/20px var(--font-family-body);
+
+  /*letter spacing*/
+  --letter-spacing-caps: 0.2em;
+  --button-label-spacing: -0.41px;
+
+  /*border radius*/
+  --button-default-border-radius: 8px;
+  --button-default-inner-border-radius: 7px;
+  --button-badge-border-radius: 6px;
+  --button-large-border-radius: 16px;
+  --button-large-inner-border-radius: 14px;
+  --button-full-border-radius: 999px;
+
+  /* Chart color palette */
+  --chart-color-0: #007acc; /* blue */
+  --chart-color-1: #dc3545; /* red */
+  --chart-color-2: #ffb414; /* yellow */
+  --chart-color-3: #28a745; /* green */
+  --chart-color-4: #8b5cf6; /* violet */
+  --chart-color-5: #ec4899; /* pink */
+  --chart-color-6: #06b6d4; /* cyan */
+  --chart-color-7: #14b8a6; /* teal */
+}
+
+:root[data-theme='light'] {
+  --color-app-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-surface-overlay: rgba(255, 255, 255, 0.75);
+  --color-overlay-bg: rgba(0, 0, 0, 0.5);
+  --color-shadow-base: #000000;
+
+  --color-text: #131515;
+  --color-text-muted: rgba(19, 21, 21, 0.65);
+  --color-text-subtle: rgba(19, 21, 21, 0.5);
+  --color-border: rgba(19, 21, 21, 0.12);
+  --color-hover: rgba(19, 21, 21, 0.06);
+
+  // White-based neutral tokens flipped for light mode so component backgrounds,
+  // borders and disabled states stay visible (near-invisible on light bg before).
+  --color-gray-light: rgba(19, 21, 21, 0.08);
+  --color-button-gray-bg: rgba(19, 21, 21, 0.12);
+  --color-text-disabled: rgba(19, 21, 21, 0.38);
+  --color-button-border: rgba(19, 21, 21, 0.24);
+  --color-helper: rgba(19, 21, 21, 0.54);
+  --color-input-button-dark: rgba(19, 21, 21, 0.12);
+  --color-input-bg: rgba(19, 21, 21, 0.04);
+
+  --color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background-color: var(--color-app-bg);
+}
+
+body {
+  color-scheme: var(--color-scheme);
+  background-color: var(--color-app-bg);
+  color: var(--color-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  height: 100%;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}

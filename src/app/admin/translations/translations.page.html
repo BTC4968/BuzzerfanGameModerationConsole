@@ -1,0 +1,45 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Translations</h1>
+      <p class="admin-page__subtitle">Locale coverage across the platform. Maintainers are responsible for closing the missing keys.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Locales</span><span class="admin-page__metric-value">{{ summary().locales }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Avg coverage</span><span class="admin-page__metric-value">{{ summary().averageCoverage }}%</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Missing keys</span><span class="admin-page__metric-value">{{ summary().missingTotal }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input class="admin-page__search" type="search" placeholder="Search by locale or maintainer" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </div>
+
+  <div class="admin-page__table translations__table">
+    <div class="admin-page__row admin-page__row--head translations__row">
+      <span>Code</span>
+      <span>Locale</span>
+      <span>Coverage</span>
+      <span>Missing keys</span>
+      <span>Maintainer</span>
+      <span>Updated</span>
+    </div>
+    @for (row of filtered(); track trackByCode($index, row)) {
+      <div class="admin-page__row translations__row">
+        <span class="admin-page__cell-strong translations__code">{{ row.code }}</span>
+        <span>{{ row.name }}</span>
+        <span class="translations__coverage">
+          <span class="translations__bar">
+            <span class="translations__bar-fill" [style.width.%]="row.coverage"></span>
+          </span>
+          <span class="admin-page__pill" [class]="coveragePill(row.coverage)">{{ row.coverage }}%</span>
+        </span>
+        <span>{{ row.missingKeys }}</span>
+        <span class="admin-page__cell-muted">{{ row.maintainer }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.updatedAt) }}</span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No locales match the current filter.</div>
+    }
+  </div>
+</section>

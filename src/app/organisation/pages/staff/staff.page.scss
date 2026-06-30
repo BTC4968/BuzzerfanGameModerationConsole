@@ -1,0 +1,133 @@
+@use '../../../admin/shared/admin-page.scss';
+@use '../../../config-request/pages/config-request-list/config-request-list.page.scss';
+@use '../squad/squad.page.scss';
+
+.staff-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.staff-section {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  &__add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+.staff-grid {
+  display: flex;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.staff-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 12px;
+  background: #131515;
+  padding: 10px;
+  width: 350px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  transition: all 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-text-subtle);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+
+    .staff-card__arrow {
+      color: var(--color-accent);
+      opacity: 1;
+    }
+  }
+
+  &__avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  &__role {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  &__flag {
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  &__country {
+    font-size: 0.725rem;
+    color: var(--color-text-subtle);
+  }
+
+  &__arrow {
+    font-size: 16px;
+    color: var(--color-text-subtle);
+    opacity: 0.4;
+    transition: all 120ms ease;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+}

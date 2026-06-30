@@ -1,0 +1,55 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Restricted Devices</h1>
+      <p class="admin-page__subtitle">Devices barred from accessing Buzzer. Lifting a block restores all accounts on the device.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Total</span><span class="admin-page__metric-value">{{ counts().total }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">iOS</span><span class="admin-page__metric-value">{{ counts().ios }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Android</span><span class="admin-page__metric-value">{{ counts().android }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Web</span><span class="admin-page__metric-value">{{ counts().web }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input
+      class="admin-page__search"
+      type="search"
+      placeholder="Search by device ID, reason or moderator"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+    <div class="admin-page__chips">
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="platformFilter() === 'ALL'" (click)="setPlatform('ALL')">All</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="platformFilter() === 'iOS'" (click)="setPlatform('iOS')">iOS</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="platformFilter() === 'Android'" (click)="setPlatform('Android')">Android</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="platformFilter() === 'Web'" (click)="setPlatform('Web')">Web</button>
+    </div>
+  </div>
+
+  <div class="admin-page__table restricted-devices__table">
+    <div class="admin-page__row admin-page__row--head restricted-devices__row">
+      <span>Device ID</span>
+      <span>Platform</span>
+      <span>Reason</span>
+      <span>Blocked by</span>
+      <span>Blocked at</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row restricted-devices__row">
+        <span class="admin-page__cell-strong restricted-devices__id">{{ row.deviceId }}</span>
+        <span><span class="admin-page__pill">{{ row.platform }}</span></span>
+        <span>{{ reasonLabel(row.reason) }}</span>
+        <span class="admin-page__cell-muted">{{ row.blockedBy }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.blockedAt) }}</span>
+        <span>
+          <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="unblock(row.id)">Unblock</button>
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No devices match the current filter.</div>
+    }
+  </div>
+</section>

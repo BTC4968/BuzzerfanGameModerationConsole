@@ -1,0 +1,194 @@
+<section class="tournament-page tournament-schedule">
+  <div class="tournament-schedule__stats">
+    @for (stat of stats(); track stat.label) {
+      <div class="tournament-schedule__stat">
+        <span class="tournament-schedule__stat-value">{{ stat.value }}</span>
+        <span class="tournament-schedule__stat-label">{{ stat.label }}</span>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="tournament-page__empty">{{ 'tournament.schedule.loading' | translate }}</div>
+  } @else if (!hasTournament()) {
+    <div class="tournament-page__empty">{{ 'tournament.schedule.empty' | translate }}</div>
+  } @else {
+    <div class="tournament-schedule__layout" cdkDropListGroup>
+      <section class="tournament-schedule__grid-panel">
+        <div class="tournament-schedule__grid-header">
+          <div class="tournament-schedule__grid-meta-group">
+            <span class="tournament-schedule__grid-meta">{{ weekRangeLabel() }}</span>
+            <span class="tournament-schedule__grid-meta">{{ venues().length }} venues</span>
+            <span class="tournament-schedule__grid-meta">{{ weekSlots().length }} slots</span>
+          </div>
+        </div>
+
+        <div class="tournament-schedule__grid-toolbar">
+          <div class="tournament-schedule__grid-nav">
+            <button type="button" class="tournament-schedule__nav-button" (click)="selectPreviousWeek()">Prev week</button>
+            <button type="button" class="tournament-schedule__nav-button" (click)="selectToday()">Today</button>
+            <button type="button" class="tournament-schedule__nav-button" (click)="selectNextWeek()">Next week</button>
+          </div>
+
+          <div class="tournament-schedule__grid-status">
+            @if (warningMessage()) {
+              <span class="tournament-schedule__status-chip tournament-schedule__status-chip--warning" role="alert">
+                {{ warningMessage() }}
+              </span>
+            }
+
+            @if (statusMessage()) {
+              <span class="tournament-schedule__status-chip tournament-schedule__status-chip--success" role="status">
+                {{ statusMessage() }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <section class="tournament-schedule__available-panel">
+          <div class="tournament-schedule__card-header">
+            <div>
+              <h3 class="tournament-schedule__card-title">{{ 'tournament.schedule.sideTitle' | translate }}</h3>
+              <p class="tournament-schedule__card-copy">{{ 'tournament.schedule.sideCopy' | translate }}</p>
+            </div>
+            <span class="tournament-schedule__card-meta">{{ unassignedMatches().length }}</span>
+          </div>
+
+          @if (unassignedMatches().length === 0) {
+            <div class="tournament-schedule__empty-card">{{ 'tournament.schedule.noMatches' | translate }}</div>
+          } @else {
+            <div class="tournament-schedule__match-strip">
+              @for (match of unassignedMatches(); track match.id) {
+                <article
+                  class="tournament-schedule__match-card tournament-schedule__match-card--compact"
+                  cdkDrag
+                  cdkDragPreviewContainer="global"
+                  [cdkDragData]="match"
+                  [cdkDragDisabled]="!isAdmin()"
+                  (cdkDragStarted)="onDragStarted(match)"
+                  (cdkDragMoved)="onDragMoved($event)"
+                  (cdkDragEnded)="onDragEnded()"
+                >
+                  <div class="tournament-schedule__match-card-top">
+                    <strong class="tournament-schedule__match-title">{{ matchLabel(match) }}</strong>
+                    <span class="tournament-schedule__pill">{{ matchStageLabel(match) }}</span>
+                  </div>
+                  <p class="tournament-schedule__match-subtitle">{{ 'tournament.schedule.unscheduled' | translate }}</p>
+                  <p class="tournament-schedule__match-meta">{{ refereeName(match) }}</p>
+
+                  <ng-template cdkDragPreview>
+                    <article class="tournament-schedule__drag-preview">
+                      <div class="tournament-schedule__match-card-top">
+                        <strong class="tournament-schedule__match-title">{{ matchLabel(match) }}</strong>
+                        <span class="tournament-schedule__pill">{{ matchStageLabel(match) }}</span>
+                      </div>
+                      <p class="tournament-schedule__match-subtitle">{{ 'tournament.schedule.unscheduled' | translate }}</p>
+                      <p class="tournament-schedule__match-meta">{{ refereeName(match) }}</p>
+                    </article>
+                  </ng-template>
+
+                  <ng-template cdkDragPlaceholder>
+                    <article class="tournament-schedule__drag-placeholder"></article>
+                  </ng-template>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        @if (!hasGrid()) {
+          <div class="tournament-schedule__empty-grid">{{ 'tournament.schedule.noVenues' | translate }}</div>
+        } @else {
+          <div class="tournament-schedule__grid-wrap">
+            <div class="tournament-schedule__calendar" [style.--schedule-grid-columns]="gridTemplateColumns()">
+              <div class="tournament-schedule__calendar-row tournament-schedule__calendar-row--head">
+                <div class="tournament-schedule__calendar-corner">{{ 'tournament.schedule.venues' | translate }}</div>
+                @for (slot of weekSlots(); track slot.key) {
+                  <div class="tournament-schedule__slot-head">
+                    <span class="tournament-schedule__slot-day">{{ slotHeaderLabel(slot) }}</span>
+                    <span class="tournament-schedule__slot-time">{{ slotHeaderTime(slot) }}</span>
+                  </div>
+                }
+              </div>
+
+              @for (venue of venues(); track venue.id) {
+                <div class="tournament-schedule__calendar-row">
+                  <div class="tournament-schedule__venue-head">
+                    <strong class="tournament-schedule__venue-name">{{ venue.name }}</strong>
+                    <span class="tournament-schedule__venue-location">{{ venue.location }}</span>
+                  </div>
+
+                  @for (slot of weekSlots(); track slot.key) {
+                    <div
+                      #weekSlot
+                      class="tournament-schedule__calendar-cell"
+                      [attr.data-venue-id]="venue.id"
+                      [attr.data-slot-iso]="slot.slotIso"
+                      [class.tournament-schedule__calendar-cell--reveal]="activeDraggedMatch() !== null"
+                      [class.tournament-schedule__calendar-cell--warn]="warningCellKey() === cellKey(venue.id, slot.slotIso)"
+                      [class.tournament-schedule__calendar-cell--busy]="matchForCell(venue.id, slot.slotIso) !== null"
+                      [class.tournament-schedule__calendar-cell--target]="isCellDropTarget(venue.id, slot.slotIso)"
+                      cdkDropList
+                      cdkDropListSortingDisabled
+                      [cdkDropListData]="{ venueId: venue.id, slotIso: slot.slotIso }"
+                      [cdkDropListDisabled]="!isAdmin()"
+                      [cdkDropListEnterPredicate]="canEnterCell"
+                    >
+                      <div class="tournament-schedule__calendar-cell-head">
+                        <span class="tournament-schedule__calendar-time">{{ slot.timeLabel }}</span>
+                      </div>
+
+                      @if (matchForCell(venue.id, slot.slotIso); as scheduledMatch) {
+                        <article
+                          class="tournament-schedule__scheduled-match"
+                          cdkDrag
+                          cdkDragPreviewContainer="global"
+                          [cdkDragData]="scheduledMatch"
+                          [cdkDragDisabled]="!isAdmin() || savingMatchId() === scheduledMatch.id"
+                          (cdkDragStarted)="onDragStarted(scheduledMatch)"
+                          (cdkDragMoved)="onDragMoved($event)"
+                          (cdkDragEnded)="onDragEnded()"
+                        >
+                          <div class="tournament-schedule__scheduled-teams">
+                            <strong class="tournament-schedule__scheduled-title">{{ matchHomeLabel(scheduledMatch) }}</strong>
+                            <span class="tournament-schedule__match-vs">vs</span>
+                            <strong class="tournament-schedule__scheduled-title">{{ matchAwayLabel(scheduledMatch) }}</strong>
+                          </div>
+                          <span class="tournament-schedule__scheduled-meta">{{ matchStageShortLabel(scheduledMatch) }}</span>
+
+                          <ng-template cdkDragPreview>
+                            <article class="tournament-schedule__drag-preview">
+                              <div class="tournament-schedule__scheduled-teams">
+                                <strong class="tournament-schedule__scheduled-title">{{ matchHomeLabel(scheduledMatch) }}</strong>
+                                <span class="tournament-schedule__match-vs">vs</span>
+                                <strong class="tournament-schedule__scheduled-title">{{ matchAwayLabel(scheduledMatch) }}</strong>
+                              </div>
+                              <span class="tournament-schedule__scheduled-meta">{{ matchStageShortLabel(scheduledMatch) }}</span>
+                            </article>
+                          </ng-template>
+
+                          <ng-template cdkDragPlaceholder>
+                            <article class="tournament-schedule__drag-placeholder"></article>
+                          </ng-template>
+                        </article>
+                      } @else {
+                        <span
+                          class="tournament-schedule__slot-empty"
+                          [class.tournament-schedule__slot-empty--active]="canShowDropHint(venue.id, slot.slotIso)"
+                        >
+                          @if (canShowDropHint(venue.id, slot.slotIso)) {
+                            {{ 'tournament.schedule.dropHint' | translate }}
+                          }
+                        </span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

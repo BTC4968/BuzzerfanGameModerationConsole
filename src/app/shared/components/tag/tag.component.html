@@ -1,0 +1,19 @@
+<button
+  type="button"
+  [disabled]="disabled()"
+  class="tag"
+  [class.tag--small]="size() === 'small'"
+  [class.tag--filled]="variant() === 'filled'"
+  [class.tag--outline]="variant() === 'outline'"
+  [class.tag--selected]="selected()"
+  [class.tag--disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? label()"
+  (click)="toggle()">
+
+  @if (icon()) {
+    <span class="tag__icon material-symbols-outlined" aria-hidden="true">{{ icon() }}</span>
+  }
+
+  <span class="tag__label">{{ label() }}</span>
+
+</button>

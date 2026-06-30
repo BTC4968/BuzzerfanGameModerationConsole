@@ -1,0 +1,23 @@
+<section class="chip-styleguide">
+  <h2 class="text-headline-large">Chips</h2>
+
+  <!-- Default -->
+  <div class="chip-styleguide__subsection">
+    <h3 class="text-headline-small">Default</h3>
+    <div class="chip-styleguide__demo">
+      <app-chip>Text</app-chip>
+      <app-chip [disabled]="true">Text</app-chip>
+    </div>
+    <pre class="chip-styleguide__code"><code [innerText]="defaultCode"></code></pre>
+  </div>
+
+  <!-- With Icon -->
+  <div class="chip-styleguide__subsection">
+    <h3 class="text-headline-small">With Icon</h3>
+    <div class="chip-styleguide__demo">
+      <app-chip icon="event_note">Text</app-chip>
+      <app-chip icon="event_note" [disabled]="true">Text</app-chip>
+    </div>
+    <pre class="chip-styleguide__code"><code [innerText]="WithIconCode"></code></pre>
+  </div>
+</section>

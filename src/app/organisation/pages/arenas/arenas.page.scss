@@ -1,0 +1,145 @@
+@use '../../../admin/shared/admin-page.scss';
+@use '../squad/squad.page.scss';
+
+.arenas-table {
+  &__row {
+    grid-template-columns: 2.2fr 1.8fr 1fr 1.5fr;
+    gap: 0;
+    padding: 0;
+    cursor: pointer;
+    align-items: stretch;
+    background: transparent;
+
+    > * {
+      display: flex;
+      align-items: center;
+      min-height: 100%;
+      padding: 14px 18px;
+      box-sizing: border-box;
+      background: transparent;
+    }
+
+    &:not(.admin-page__row--head) {
+      > *:nth-child(odd) {
+        background: var(--color-table-row-bg);
+      }
+
+      > *:nth-child(even) {
+        background: var(--color-table-row-alt-bg);
+      }
+
+      &:hover > * {
+        background: var(--color-table-row-hover-bg);
+      }
+    }
+
+    &.admin-page__row--head {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+
+      > * {
+        background: var(--color-table-head-bg);
+        text-align: center;
+      }
+    }
+  }
+
+  &__name-cell {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__cover {
+    width: 74px;
+    height: 42px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  &__subloc {
+    display: inline-block;
+    color: var(--color-text-subtle);
+    font-size: 0.8rem;
+  }
+
+  &__crests {
+    display: flex;
+    align-items: center;
+    gap: -6px; // Stack overlap
+  }
+
+  &__mini-crest {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid var(--color-surface);
+    display: inline-block;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+
+    &.org-crest {
+      background: var(--color-primary);
+      z-index: 2;
+    }
+
+    &.away-crest {
+      background: var(--color-accent);
+      margin-left: -8px;
+      z-index: 1;
+    }
+  }
+
+}
+
+@keyframes flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+
+// NOTE: Mobile labels key off div:nth-child(n)::before, which couples them
+// directly to the HTML child element order. Any reordering of columns in 
+// arenas.page.html must be kept in sync here to avoid mislabeling.
+@media (max-width: 720px) {
+  .arenas-table {
+    &__row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 16px;
+
+      &.admin-page__row--head {
+        display: none;
+      }
+    }
+
+    &__row:not(.admin-page__row--head) {
+      div:nth-child(2)::before {
+        content: "Location: ";
+        font-weight: 600;
+        color: var(--color-text-subtle);
+      }
+
+      div:nth-child(3)::before {
+        content: "Participants: ";
+        font-weight: 600;
+        color: var(--color-text-subtle);
+      }
+
+      div:nth-child(4)::before {
+        content: "Status: ";
+        font-weight: 600;
+        color: var(--color-text-subtle);
+      }
+
+      div:nth-child(3),
+      div:nth-child(4) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+}

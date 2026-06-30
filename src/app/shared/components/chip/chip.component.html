@@ -1,0 +1,13 @@
+<button
+  type="button"
+  [disabled]="disabled()"
+  class="chip"
+  [class.chip--disabled]="disabled()"
+  [attr.aria-label]="ariaLabel()">
+  @if (icon()) {
+    <span class="chip__icon material-symbols-outlined" aria-hidden="true">{{ icon() }}</span>
+  }
+  <span class="chip__label">
+    <ng-content></ng-content>
+  </span>
+</button>

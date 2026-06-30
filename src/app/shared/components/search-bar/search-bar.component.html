@@ -1,0 +1,15 @@
+<div class="search-bar">
+  <div class="search-bar__inputbox">
+    <span class="material-symbols-outlined search-bar__icon" aria-hidden="true">
+      search
+    </span>
+    <input type="text" class="search-bar__input" placeholder="Search" [value]="value()" (input)="onInput($event)"
+      aria-label="Search" />
+  </div>
+
+  @if (value()) {
+  <button type="button" class="search-bar__cancel" (click)="onCancel()" aria-label="Clear search">
+    Cancel
+  </button>
+  }
+</div>

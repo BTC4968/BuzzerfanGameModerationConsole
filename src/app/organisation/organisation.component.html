@@ -1,0 +1,123 @@
+<div
+  class="org-layout"
+  [class.org-layout--collapsed]="collapsed()"
+  [class.org-layout--mobile-open]="mobileOpen()"
+>
+  <!-- Mobile drawer toggle (hidden on desktop) -->
+  <button
+    type="button"
+    class="org-layout__menu-toggle"
+    (click)="toggleMobile()"
+    [attr.aria-label]="mobileOpen() ? 'Close navigation' : 'Open navigation'"
+    [attr.aria-expanded]="mobileOpen()"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">
+      {{ mobileOpen() ? 'close' : 'menu' }}
+    </span>
+  </button>
+
+  <!-- Organisation Sidebar -->
+  <aside class="org-sidebar">
+    <div class="org-sidebar__brand">
+      <div class="org-sidebar__logo-wrap">
+        <img class="org-sidebar__logo-icon" src="/favicon_buzzer.png" alt="" aria-hidden="true" />
+        <div class="org-sidebar__brand-text">
+          <strong>Buzzer</strong>
+          <small>{{ 'org.brand' | translate }}</small>
+        </div>
+      </div>
+      <div class="org-sidebar__brand-actions">
+        <!-- Collapse the sidebar to an icon rail (desktop) -->
+        <button
+          type="button"
+          class="org-sidebar__collapse"
+          (click)="toggleCollapse()"
+          [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+          [attr.aria-pressed]="collapsed()"
+          [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">
+            {{ collapsed() ? 'chevron_right' : 'chevron_left' }}
+          </span>
+        </button>
+
+        <!-- Back to Main Console Button -->
+        @if (isAdmin()) {
+          <a
+            routerLink="/publishing"
+            class="org-sidebar__back-console"
+            title="Back to Main Console"
+            aria-label="Back to Main Console"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Club Profile Header -->
+    <div class="org-sidebar__club">
+      @if (organisation()) {
+        @if (organisation()?.crestUrl) {
+          <img [src]="organisation()!.crestUrl" alt="Club Crest" class="org-sidebar__club-crest" />
+        }
+        <div class="org-sidebar__club-info">
+          <strong>{{ organisation()!.name }}</strong>
+          <small>{{ organisation()!.type }}</small>
+        </div>
+      } @else {
+        <div class="org-sidebar__club-info">
+          <strong>{{ 'org.loadingClub' | translate }}</strong>
+        </div>
+      }
+    </div>
+
+    <!-- Navigation -->
+    <nav class="org-sidebar__nav" aria-label="Organisation navigation">
+      @for (group of groups; track group.label) {
+        <div class="org-sidebar__group">
+          <div class="org-sidebar__group-label">{{ group.label | translate }}</div>
+          <ul class="org-sidebar__list">
+            @for (item of group.items; track item.path) {
+              <li>
+                <a
+                  class="org-sidebar__link"
+                  [routerLink]="item.path"
+                  routerLinkActive="org-sidebar__link--active"
+                  [attr.title]="collapsed() ? (item.label | translate) : null"
+                >
+                  <span class="material-symbols-outlined org-sidebar__icon" aria-hidden="true">
+                    {{ item.icon }}
+                  </span>
+                  <span class="org-sidebar__link-label">{{ item.label | translate }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </nav>
+
+    <!-- Footer -->
+    <div class="org-sidebar__footer">
+      <div class="org-sidebar__avatar" aria-hidden="true">{{ currentUserInitial() }}</div>
+      <div class="org-sidebar__who">
+        <strong>{{ currentUser()?.email ?? 'admin@buzzerfan.com' }}</strong>
+        <button type="button" class="org-sidebar__signout" (click)="signOut()">{{ 'org.signOut' | translate }}</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Backdrop behind the mobile drawer -->
+  <button
+    type="button"
+    class="org-layout__backdrop"
+    aria-label="Close navigation"
+    (click)="closeMobile()"
+  ></button>
+
+  <!-- Main Content Area -->
+  <main class="org-layout__content">
+    <router-outlet />
+  </main>
+</div>

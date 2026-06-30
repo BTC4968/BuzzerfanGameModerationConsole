@@ -1,0 +1,41 @@
+name: Release deploy
+
+# Asmir disabled Amplify auto-build on the prod branch, so a normal dev merge
+# no longer deploys. A production deploy is triggered only when a release tag
+# (vX.Y.Z, cut by commit-and-tag-version) is pushed. This job calls the Amplify
+# "release-deploy" incoming webhook to start that production build.
+#
+# Release flow: npm run release  ->  git push --follow-tags  ->  this fires.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+# Don't cancel an in-flight release deploy if another tag lands; let each run.
+concurrency:
+  group: release-deploy
+  cancel-in-progress: false
+
+# No GITHUB_TOKEN needed; this only calls an external webhook.
+permissions: {}
+
+jobs:
+  trigger-amplify:
+    name: Trigger Amplify production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Call Amplify release webhook
+        env:
+          AMPLIFY_RELEASE_WEBHOOK: ${{ secrets.AMPLIFY_RELEASE_WEBHOOK }}
+        run: |
+          if [ -z "$AMPLIFY_RELEASE_WEBHOOK" ]; then
+            echo "AMPLIFY_RELEASE_WEBHOOK secret is not set; cannot trigger the deploy." >&2
+            exit 1
+          fi
+          echo "Triggering Amplify production build for ${GITHUB_REF_NAME}"
+          curl --fail --silent --show-error -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "$AMPLIFY_RELEASE_WEBHOOK"

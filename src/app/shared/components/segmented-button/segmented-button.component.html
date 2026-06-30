@@ -1,0 +1,14 @@
+<div class="segmented-button" [class.segmented-button--disabled]="disabled()" [class]="'segmented-button--' + variant()">
+  @for (option of options(); track option.value) {
+    <button
+      type="button"
+      class="segmented-button__option"
+      [class.segmented-button__option--selected]="isSelected(option.value)"
+      (click)="selectOption(option.value)"
+      [disabled]="disabled()"
+      [attr.aria-pressed]="isSelected(option.value)"
+    >
+      {{ option.label }}
+    </button>
+  }
+</div>

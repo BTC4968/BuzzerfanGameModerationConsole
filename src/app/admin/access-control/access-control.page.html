@@ -1,0 +1,67 @@
+<section class="admin-page access-control">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Access control</h1>
+      <p class="admin-page__subtitle">Choose which roles can open each feature.</p>
+    </div>
+
+    <div class="access-control__actions">
+      <span class="access-control__status" [class.access-control__status--error]="error()">
+        {{ statusText() }}
+      </span>
+      <button type="button" class="admin-page__btn" (click)="reset()" [disabled]="saving()">Reset</button>
+      <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="save()" [disabled]="saving()">
+        Save changes
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="access-control__error" role="alert">{{ error() }}</div>
+  }
+
+  <div class="access-control__roles" role="tablist" aria-label="Roles">
+    @for (role of roles; track trackRole($index, role)) {
+      <button
+        type="button"
+        class="access-control__role"
+        role="tab"
+        [attr.aria-selected]="selectedRole() === role"
+        [class.access-control__role--active]="selectedRole() === role"
+        (click)="setRole(role)"
+      >
+        <span class="access-control__role-name">{{ labelForRole(role) }}</span>
+        <span class="access-control__role-count">{{ enabledCount(role, draft()) }} pages</span>
+      </button>
+    }
+  </div>
+
+  <section class="access-control__panel" [attr.aria-busy]="saving()">
+    <header class="access-control__panel-header">
+      <div>
+        <p class="access-control__panel-title">{{ selectedRoleLabel() }}</p>
+        <p class="access-control__panel-subtitle">Toggle the pages this role can open.</p>
+      </div>
+      <span class="access-control__panel-badge">{{ selectedRoleCount() }} enabled</span>
+    </header>
+
+    <div class="access-control__list">
+      @for (feature of features; track trackFeature($index, feature)) {
+        <div class="access-control__item">
+          <div class="access-control__feature">
+            <span class="access-control__feature-name">{{ labelForFeature(feature) }}</span>
+            <span class="access-control__feature-key">{{ feature }}</span>
+          </div>
+          <div class="access-control__switch">
+            <app-switch
+              [checked]="isAllowed(feature, selectedRole())"
+              (checkedChange)="toggle(feature, $event)"
+              [disabled]="saving()"
+              [ariaLabel]="labelForFeature(feature) + ' access for ' + labelForRole(selectedRole())"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+</section>

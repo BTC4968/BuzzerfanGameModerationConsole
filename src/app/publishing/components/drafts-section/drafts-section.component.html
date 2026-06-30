@@ -1,0 +1,29 @@
+@if (drafts().length > 0) {
+  <section class="drafts">
+    <header class="drafts__header">
+      <h3 class="drafts__title">{{ 'publishing.drafts.title' | translate }}</h3>
+      <p class="drafts__subtitle">{{ 'publishing.drafts.subtitle' | translate }}</p>
+    </header>
+    <ul class="drafts__list">
+      @for (draft of drafts(); track trackById($index, draft)) {
+        <li class="drafts__item">
+          <button
+            type="button"
+            class="drafts__thumb"
+            (click)="onUse(draft)"
+            [attr.aria-label]="'Use draft ' + draft.id"
+          >
+            <img class="drafts__preview" [src]="draft.previewUrl" alt="" />
+          </button>
+          <div class="drafts__meta">
+            <span class="drafts__source">{{ sourceLabel(draft.source) }}</span>
+            <span class="drafts__time">{{ formatTime(draft.createdAt) }}</span>
+          </div>
+          <button type="button" class="drafts__discard" (click)="onDiscard(draft)" [attr.title]="'publishing.drafts.discard' | translate">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

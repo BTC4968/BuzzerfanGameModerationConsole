@@ -1,0 +1,501 @@
+<div class="arena-set">
+  <!-- Header -->
+  <header class="arena-set__header">
+    <div>
+      <h1 class="arena-set__title">Arena Set</h1>
+      <p class="arena-set__subtitle">{{ 'arenaSet.subtitle' | translate }}</p>
+    </div>
+    <div class="arena-set__header-actions">
+      <button class="arena-set__btn-export" (click)="exportImage()">{{ 'arenaSet.exportImage' | translate }}</button>
+      <button class="arena-set__btn-export" (click)="sendToPublish()">{{ 'arenaSet.sendToPublish' | translate }}</button>
+      <button
+        class="arena-set__btn-publish"
+        [disabled]="publishing$()"
+        (click)="publishToConnected()"
+      >
+        {{ publishing$() ? ('arenaSet.publishing' | translate) : ('arenaSet.publishToConnected' | translate) }}
+      </button>
+    </div>
+  </header>
+
+  @if (publishError() !== null) {
+    <p class="arena-set__publish-error" role="alert">{{ publishError() }}</p>
+  }
+
+  @if (publishResults().length > 0) {
+    <section class="arena-set__results" aria-label="Publish results">
+      <h2 class="arena-set__results-title">{{ 'arenaSet.publishResults' | translate }}</h2>
+      <ul class="arena-set__results-list">
+        @for (result of publishResults(); track result.platform) {
+          <li
+            class="arena-set__result"
+            [class.arena-set__result--ok]="result.status === 'SUCCESS'"
+            [class.arena-set__result--fail]="result.status === 'FAILED'"
+          >
+            <span class="arena-set__result-platform">{{ platformLabel(result.platform) }}</span>
+            <span class="arena-set__result-status">{{ result.status }}</span>
+            @if (result.postUrl !== null) {
+              <a
+                class="arena-set__result-link"
+                [href]="result.postUrl"
+                target="_blank"
+                rel="noopener"
+              >
+                {{ 'publishing.composer.viewPost' | translate }}
+              </a>
+            }
+            @if (result.error !== null) {
+              <span class="arena-set__result-error">{{ result.error }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="arena-set__container">
+    <!-- Left Panel: Configurations -->
+    <div class="arena-set__form-panel">
+      <!-- Tabs header -->
+      <div class="arena-set__tabs-header">
+        <button
+          type="button"
+          class="arena-set__tab-btn"
+          [class.arena-set__tab-btn--active]="activeTab() === 'single'"
+          (click)="activeTab.set('single')"
+        >
+          {{ 'arenaSet.tabs.singleGame' | translate }}
+        </button>
+        <button
+          type="button"
+          class="arena-set__tab-btn"
+          [class.arena-set__tab-btn--active]="activeTab() === 'tournament'"
+          (click)="activeTab.set('tournament')"
+        >
+          {{ 'arenaSet.tabs.tournament' | translate }}
+        </button>
+      </div>
+
+      @if (activeTab() === 'single') {
+        <!-- Section 2: Teams & League -->
+        <section class="arena-set__section">
+          <header class="arena-set__section-head">
+            <h2 class="arena-set__section-title">{{ 'arenaSet.teamsLeague' | translate }}</h2>
+            <p class="arena-set__section-subtitle">{{ 'arenaSet.teamsLeagueSub' | translate }}</p>
+          </header>
+          <div class="arena-set__grid">
+            <div class="arena-set__team-input">
+              <label class="arena-set__label" for="team1Input">{{ 'arenaSet.homeTeam' | translate }}</label>
+              <div class="arena-set__input-group">
+                <div
+                  class="arena-set__logo-holder"
+                  [style.background-image]="team1Logo() ? 'url(' + team1Logo() + ')' : null"
+                ></div>
+                <div class="arena-set__search-wrapper" #team1Wrapper>
+                  <input id="team1Input" class="arena-set__input" type="text" [value]="team1Search()" (input)="team1Search.set($any($event.target).value); showAllTeam1.set(false)" (focus)="showTeam1List.set(true); showAllTeam1.set(true); $any($event.target).select()" [placeholder]="'arenaSet.searchTeam' | translate" />
+                  <button class="arena-set__dropdown-toggle" (click)="showAllTeam1.set(true); showTeam1List.set(!showTeam1List())">▼</button>
+                  @if (showTeam1List() && filteredTeams1().length > 0) {
+                    <div class="arena-set__autocomplete">
+                      @for (team of filteredTeams1(); track team.id) {
+                        <div class="arena-set__option" (click)="selectTeam(team, 'team1')" (keydown.enter)="selectTeam(team, 'team1')" tabindex="0">{{ team.name }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="arena-set__team-input">
+              <label class="arena-set__label" for="team2Input">{{ 'arenaSet.awayTeam' | translate }}</label>
+              <div class="arena-set__input-group">
+                <div
+                  class="arena-set__logo-holder"
+                  [style.background-image]="team2Logo() ? 'url(' + team2Logo() + ')' : null"
+                ></div>
+                <div class="arena-set__search-wrapper" #team2Wrapper>
+                  <input id="team2Input" class="arena-set__input" type="text" [value]="team2Search()" (input)="team2Search.set($any($event.target).value); showAllTeam2.set(false)" (focus)="showTeam2List.set(true); showAllTeam2.set(true); $any($event.target).select()" [placeholder]="'arenaSet.searchTeam' | translate" />
+                  <button class="arena-set__dropdown-toggle" (click)="showAllTeam2.set(true); showTeam2List.set(!showTeam2List())">▼</button>
+                  @if (showTeam2List() && filteredTeams2().length > 0) {
+                    <div class="arena-set__autocomplete">
+                      @for (team of filteredTeams2(); track team.id) {
+                        <div class="arena-set__option" (click)="selectTeam(team, 'team2')" (keydown.enter)="selectTeam(team, 'team2')" tabindex="0">{{ team.name }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="arena-set__field">
+              <label class="arena-set__label" for="leagueInput">{{ 'arenaSet.league' | translate }}</label>
+              <div class="arena-set__search-wrapper" #leagueWrapper>
+                <input id="leagueInput" class="arena-set__input" type="text" [value]="leagueSearch()" (input)="leagueSearch.set($any($event.target).value); showAllLeague.set(false)" (focus)="showLeagueList.set(true); showAllLeague.set(true); $any($event.target).select()" [placeholder]="'arenaSet.searchLeague' | translate" />
+                <button class="arena-set__dropdown-toggle" (click)="showAllLeague.set(true); showLeagueList.set(!showLeagueList())">▼</button>
+                @if (showLeagueList() && filteredLeagues().length > 0) {
+                  <div class="arena-set__autocomplete">
+                    @for (league of filteredLeagues(); track league.id) {
+                      <div class="arena-set__option" (click)="selectLeague(league)" (keydown.enter)="selectLeague(league)" tabindex="0">{{ league.name }}</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="arena-set__field">
+              <label class="arena-set__label" for="divisionInput">{{ 'arenaSet.division' | translate }}</label>
+              <div class="arena-set__search-wrapper" #divisionWrapper>
+                <input id="divisionInput" class="arena-set__input" type="text" [value]="divisionSearch()" (input)="divisionSearch.set($any($event.target).value); showAllDivision.set(false)" (focus)="showDivisionList.set(true); showAllDivision.set(true); $any($event.target).select()" [placeholder]="'arenaSet.searchDivision' | translate" />
+                <button class="arena-set__dropdown-toggle" (click)="showAllDivision.set(true); showDivisionList.set(!showDivisionList())">▼</button>
+                @if (showDivisionList() && filteredDivisions().length > 0) {
+                  <div class="arena-set__autocomplete">
+                    @for (div of filteredDivisions(); track div) {
+                      <div class="arena-set__option" (click)="selectDivision(div)" (keydown.enter)="selectDivision(div)" tabindex="0">{{ div }}</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1: Match Information -->
+        <section class="arena-set__section">
+          <header class="arena-set__section-head">
+            <h2 class="arena-set__section-title">{{ 'arenaSet.matchInfo' | translate }}</h2>
+            <p class="arena-set__section-subtitle">{{ 'arenaSet.matchInfoSub' | translate }}</p>
+          </header>
+          <div class="arena-set__grid">
+            <div class="arena-set__field arena-set__field--span2">
+              <label class="arena-set__label" for="eventInput">{{ 'arenaSet.event' | translate }}</label>
+              <input id="eventInput" class="arena-set__input" type="text" [value]="eventName()" (input)="eventName.set($any($event.target).value)" [placeholder]="'arenaSet.enterEvent' | translate" />
+            </div>
+            <div class="arena-set__field">
+              <label class="arena-set__label" for="dateInput">{{ 'arenaSet.date' | translate }}</label>
+              <input id="dateInput" class="arena-set__input" type="date" [value]="date()" (input)="date.set($any($event.target).value)" placeholder="e.g. 24.05.2024" />
+            </div>
+            <div class="arena-set__field">
+              <label class="arena-set__label" for="timeInput">{{ 'arenaSet.time' | translate }}</label>
+              <input id="timeInput" class="arena-set__input" type="time" [value]="time()" (input)="time.set($any($event.target).value)" placeholder="e.g. 20:00" />
+            </div>
+            <div class="arena-set__field arena-set__field--span2">
+              <label class="arena-set__label" for="tzInput">{{ 'arenaSet.timezone' | translate }}</label>
+              <div class="arena-set__search-wrapper" #tzWrapper>
+                <input id="tzInput" class="arena-set__input" type="text" [value]="timezoneSearch()" (input)="timezoneSearch.set($any($event.target).value); showAllTimezone.set(false)" (focus)="showTimezoneList.set(true); showAllTimezone.set(true); $any($event.target).select()" [placeholder]="'arenaSet.searchTimezone' | translate" />
+                <button class="arena-set__dropdown-toggle" (click)="showAllTimezone.set(true); showTimezoneList.set(!showTimezoneList())">▼</button>
+                @if (showTimezoneList() && filteredTimezones().length > 0) {
+                  <div class="arena-set__autocomplete">
+                    @for (tz of filteredTimezones(); track tz) {
+                      <div class="arena-set__option" (click)="selectTimezone(tz)" (keydown.enter)="selectTimezone(tz)" tabindex="0">{{ tz }}</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="arena-set__field arena-set__field--span2">
+              <label class="arena-set__label" for="bodyInput">{{ 'arenaSet.bodyText' | translate }}</label>
+              <input id="bodyInput" class="arena-set__input" type="text" [value]="bodyText()" (input)="bodyText.set($any($event.target).value)" [placeholder]="'arenaSet.addFooter' | translate" />
+            </div>
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 'tournament') {
+        <!-- Tournament Section -->
+        <section class="arena-set__section">
+          <header class="arena-set__section-head">
+            <h2 class="arena-set__section-title">{{ 'arenaSet.tournament.details' | translate }}</h2>
+            <p class="arena-set__section-subtitle">{{ 'tournament.create.detailsCopy' | translate }}</p>
+          </header>
+          <div class="arena-set__grid">
+            <div class="arena-set__field arena-set__field--span2">
+              <label class="arena-set__label" for="tournamentInput">{{ 'tournament.title' | translate }}</label>
+              <div class="arena-set__search-wrapper" #tournamentWrapper>
+                <input
+                  id="tournamentInput"
+                  class="arena-set__input"
+                  type="text"
+                  [value]="tournamentSearch()"
+                  (input)="tournamentSearch.set($any($event.target).value); showAllTournament.set(false)"
+                  (focus)="showTournamentList.set(true); showAllTournament.set(true); $any($event.target).select()"
+                  [placeholder]="'tournament.create.pickClubs' | translate"
+                />
+                <button
+                  type="button"
+                  class="arena-set__dropdown-toggle"
+                  (click)="showAllTournament.set(true); showTournamentList.set(!showTournamentList())"
+                >
+                  ▼
+                </button>
+                @if (showTournamentList() && filteredTournaments().length > 0) {
+                  <div class="arena-set__autocomplete">
+                    @for (t of filteredTournaments(); track t.id) {
+                      <div
+                        class="arena-set__option"
+                        (click)="selectTournament(t)"
+                        (keydown.enter)="selectTournament(t)"
+                        tabindex="0"
+                      >
+                        {{ t.name }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="arena-set__field arena-set__field--span2">
+              <label class="arena-set__label" for="tournamentTitleInput">{{ 'arenaSet.tournament.titleLabel' | translate }}</label>
+              <input
+                id="tournamentTitleInput"
+                class="arena-set__input"
+                type="text"
+                [value]="tournamentTitleInput()"
+                (input)="tournamentTitleInput.set($any($event.target).value)"
+                [placeholder]="tournament.tournamentName()"
+              />
+            </div>
+            <div class="arena-set__field arena-set__field--span2">
+              <span class="arena-set__label">{{ 'arenaSet.tournament.layout' | translate }}</span>
+              <div class="arena-set__layout-selector">
+                <button
+                  type="button"
+                  class="arena-set__layout-btn"
+                  [class.arena-set__layout-btn--active]="tournamentLayout() === 'overview'"
+                  (click)="tournamentLayout.set('overview')"
+                >
+                  {{ 'arenaSet.tournament.layoutOverview' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="arena-set__layout-btn"
+                  [class.arena-set__layout-btn--active]="tournamentLayout() === 'standings'"
+                  (click)="tournamentLayout.set('standings')"
+                >
+                  {{ 'arenaSet.tournament.layoutStandings' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="arena-set__layout-btn"
+                  [class.arena-set__layout-btn--active]="tournamentLayout() === 'bracket'"
+                  (click)="tournamentLayout.set('bracket')"
+                >
+                  {{ 'arenaSet.tournament.layoutBracket' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Section 3: Presentation -->
+      <section class="arena-set__section">
+        <header class="arena-set__section-head">
+          <h2 class="arena-set__section-title">{{ 'arenaSet.presentation' | translate }}</h2>
+          <p class="arena-set__section-subtitle">{{ 'arenaSet.presentationSub' | translate }}</p>
+        </header>
+        <div class="arena-set__grid">
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="hLeftInput">{{ 'arenaSet.headerLeft' | translate }}</label>
+            <input id="hLeftInput" class="arena-set__input" type="text" [value]="headerLeft()" (input)="headerLeft.set($any($event.target).value)" />
+          </div>
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="hRightInput">{{ 'arenaSet.headerRight' | translate }}</label>
+            <input id="hRightInput" class="arena-set__input" type="text" [value]="headerRight()" (input)="headerRight.set($any($event.target).value)" />
+          </div>
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="bgUploadInput">{{ 'arenaSet.backgroundImage' | translate }}</label>
+            <div class="arena-set__file-group">
+              <input
+                id="bgUploadInput"
+                type="file"
+                class="arena-set__input"
+                (change)="onLogoUpload($event, 'background')"
+                accept="image/*"
+                #bgInput
+              />
+              @if (selectedBackground()) {
+                <button type="button" class="arena-set__clear-file-btn" (click)="clearFile('background', bgInput)">×</button>
+              }
+            </div>
+          </div>
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="sponsorUploadInput">{{ 'arenaSet.sponsorImage' | translate }}</label>
+            <div class="arena-set__file-group">
+              <input
+                id="sponsorUploadInput"
+                type="file"
+                class="arena-set__input"
+                (change)="onLogoUpload($event, 'sponsor')"
+                accept="image/*"
+                #sponsorInput
+              />
+              @if (sponsorLogo()) {
+                <button type="button" class="arena-set__clear-file-btn" (click)="clearFile('sponsor', sponsorInput)">×</button>
+              }
+            </div>
+          </div>
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="sponsorNameInput">{{ 'arenaSet.sponsorName' | translate }}</label>
+            <input id="sponsorNameInput" class="arena-set__input" type="text" [value]="sponsorName()" (input)="sponsorName.set($any($event.target).value)" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: QR &amp; Asset Copy -->
+      <section class="arena-set__section">
+        <header class="arena-set__section-head">
+          <h2 class="arena-set__section-title">{{ 'arenaSet.qrAsset' | translate }}</h2>
+          <p class="arena-set__section-subtitle">{{ 'arenaSet.qrAssetSub' | translate }}</p>
+        </header>
+        <div class="arena-set__grid">
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="qrUploadInput">{{ 'arenaSet.qrCode' | translate }}</label>
+            <div class="arena-set__file-group">
+              <input
+                id="qrUploadInput"
+                type="file"
+                class="arena-set__input"
+                (change)="onLogoUpload($event, 'qr')"
+                accept="image/*"
+                #qrInput
+              />
+              @if (qrCodeLogo()) {
+                <button type="button" class="arena-set__clear-file-btn" (click)="clearFile('qr', qrInput)">×</button>
+              }
+            </div>
+          </div>
+          <div class="arena-set__field">
+            <label class="arena-set__label" for="headingInput">{{ 'arenaSet.heading' | translate }}</label>
+            <input id="headingInput" class="arena-set__input" type="text" [value]="heading()" (input)="heading.set($any($event.target).value)" />
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Panel: Previews -->
+    <div class="arena-set__preview-panel">
+      <section class="arena-set__section">
+        <header class="arena-set__section-head">
+          <h2 class="arena-set__section-title">{{ 'arenaSet.previewFormats' | translate }}</h2>
+          <p class="arena-set__section-subtitle">{{ 'arenaSet.previewFormatsSub' | translate }}</p>
+        </header>
+        <div class="arena-set__previews-main">
+          <div class="arena-set__preview-col">
+            <app-preview-card
+              aspectRatio="9:16"
+              [label]="'arenaSet.story' | translate"
+              [data]="previewData()"
+              [isSelected]="selectedRatio() === '9:16'"
+              (cardSelected)="selectedRatio.set('9:16')"
+              (expandClicked)="expandedRatio.set('9:16')" />
+            <app-preview-card
+              aspectRatio="3:4"
+              [label]="'arenaSet.portrait' | translate"
+              [data]="previewData()"
+              [isSelected]="selectedRatio() === '3:4'"
+              (cardSelected)="selectedRatio.set('3:4')"
+              (expandClicked)="expandedRatio.set('3:4')" />
+          </div>
+          <div class="arena-set__preview-col">
+            <app-preview-card
+              aspectRatio="1:1"
+              [label]="'arenaSet.square' | translate"
+              [data]="previewData()"
+              [isSelected]="selectedRatio() === '1:1'"
+              (cardSelected)="selectedRatio.set('1:1')"
+              (expandClicked)="expandedRatio.set('1:1')" />
+            <app-preview-card
+              aspectRatio="16:9"
+              [label]="'arenaSet.landscape' | translate"
+              [data]="previewData()"
+              [isSelected]="selectedRatio() === '16:9'"
+              (cardSelected)="selectedRatio.set('16:9')"
+              (expandClicked)="expandedRatio.set('16:9')" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  @if (expandedRatio()) {
+    <div
+      class="arena-set__expand-backdrop"
+      role="presentation"
+      (click)="$event.target === $event.currentTarget && expandedRatio.set(null)"
+    >
+      <div class="arena-set__expand-modal">
+        <!-- Header -->
+        <header class="arena-set__expand-header">
+          <div class="arena-set__expand-info">
+            <span class="arena-set__expand-title">{{ 'arenaSet.previewFormat' | translate }}</span>
+            <span class="arena-set__expand-subtitle">{{ getLabelForRatio(expandedRatio()!) }} ({{ expandedRatio()! }})</span>
+          </div>
+
+          <!-- Ratio Switchers -->
+          <div class="arena-set__expand-selectors">
+            @for (ratio of ratiosList; track ratio) {
+              <button
+                type="button"
+                class="arena-set__expand-selector-btn"
+                [class.arena-set__expand-selector-btn--active]="expandedRatio() === ratio"
+                (click)="expandedRatio.set(ratio)"
+              >
+                {{ ratio }} ({{ getLabelForRatio(ratio) }})
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="arena-set__expand-close"
+            (click)="expandedRatio.set(null)"
+            [attr.aria-label]="'arenaSet.closePreview' | translate"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <!-- Body with Navigation -->
+        <div class="arena-set__expand-body">
+          <button
+            type="button"
+            class="arena-set__expand-nav arena-set__expand-nav--prev"
+            (click)="navigatePreview('prev')"
+            [attr.aria-label]="'arenaSet.prevFormat' | translate"
+          >
+            ‹
+          </button>
+
+          <div class="arena-set__expand-card-container">
+            <div class="arena-set__expand-card-wrapper" [class]="'ratio-' + expandedRatio()!.replace(':', '-')">
+              <app-preview-card
+                [aspectRatio]="expandedRatio()!"
+                [label]="getLabelForRatio(expandedRatio()!)"
+                [data]="previewData()"
+                [isSelected]="selectedRatio() === expandedRatio()!"
+                (cardSelected)="selectedRatio.set(expandedRatio()!)"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="arena-set__expand-nav arena-set__expand-nav--next"
+            (click)="navigatePreview('next')"
+            [attr.aria-label]="'arenaSet.nextFormat' | translate"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showExitWarning()) {
+    <app-confirm-dialog
+      [data]="exitDialogData"
+      (confirmed)="onConfirmExit()"
+      (cancelled)="onCancelExit()"
+    ></app-confirm-dialog>
+  }
+</div>

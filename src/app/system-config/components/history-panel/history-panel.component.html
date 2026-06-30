@@ -1,0 +1,29 @@
+<section class="history-panel" aria-label="Configuration history">
+  <header class="history-panel__header">
+    <h3>{{ 'systemConfig.history.title' | translate }}</h3>
+    @if (loading()) {
+      <span class="history-panel__hint">{{ 'systemConfig.history.loading' | translate }}</span>
+    }
+  </header>
+
+  @if (!loading() && entries().length === 0) {
+    <p class="history-panel__empty">{{ 'systemConfig.history.empty' | translate }}</p>
+  } @else {
+    <ol class="history-panel__list">
+      @for (entry of entries(); track trackById($index, entry)) {
+        <li class="history-panel__item">
+          <div class="history-panel__row">
+            <span class="history-panel__action history-panel__action--{{ entry.action }}">
+              {{ actionLabel(entry.action) }}
+            </span>
+            <span class="history-panel__actor">{{ entry.actorEmail }}</span>
+            <time class="history-panel__time">{{ formatDate(entry.createdAt) }}</time>
+          </div>
+          @if (entry.note) {
+            <p class="history-panel__note">{{ entry.note }}</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

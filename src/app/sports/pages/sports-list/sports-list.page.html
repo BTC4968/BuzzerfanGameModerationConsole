@@ -1,0 +1,70 @@
+<section class="sports-page">
+  @if (pendingDelete(); as pd) {
+  <app-confirm-dialog [data]="pd.data" (confirmed)="confirmDelete()" (cancelled)="pendingDelete.set(null)" />
+  }
+
+  @if (editingSportInitial(); as init) {
+  <app-add-entity-dialog kind="sport" mode="edit" [initial]="init" (submitted)="onSubmitSportEdit($event)"
+    (closed)="editingSportId.set(null)" />
+  }
+  @if (loading()) {
+  <div class="sports-page__loading">
+    <span class="sports-page__spinner"></span>
+  </div>
+  }
+  @else if (error()) {
+  <div class="sports-page__error" role="alert">
+    <p class="sports-page__error-body">{{ 'sports.error.body' | translate }}</p>
+    <button type="button" class="sports-page__retry-btn" (click)="retry()">
+      {{ 'sports.error.retry' | translate }}
+    </button>
+  </div>
+  }
+  @else{
+  <div class="sports-page__kpis">
+    <app-kpi-tile [label]="'sports.kpi.sports' | translate" [value]="formatTotal(totals().sports)" />
+    <app-kpi-tile [label]="'sports.kpi.governingBodies' | translate" [value]="formatTotal(totals().governingBodies)" />
+    <app-kpi-tile [label]="'sports.kpi.organisations' | translate" [value]="formatTotal(totals().organisations)" />
+    <app-kpi-tile [label]="'sports.kpi.participants' | translate" [value]="formatTotal(totals().participants)" />
+  </div>
+
+  <div class="sports-page__table">
+    <div class="sports-page__row sports-page__row--head">
+      <span>{{ 'sports.col.sport' | translate }}</span>
+      <span>{{ 'sports.col.governingBodies' | translate }}</span>
+      <span>{{ 'sports.col.organisations' | translate }}</span>
+      <span>{{ 'sports.col.participants' | translate }}</span>
+      <span>{{ 'sports.col.actions' | translate }}</span>
+    </div>
+    @for (row of rows(); track trackBySport($index, row)) {
+    <a class="sports-page__row sports-page__row--link" [routerLink]="['/sports', row.sport.id]">
+      <span class="sports-page__sport">
+        <span class="sports-page__emoji" [style.color]="row.sport.color">{{ row.sport.emoji }}</span>
+        {{ row.sport.name }}
+      </span>
+      <span>{{ row.bodies }}</span>
+      <span>{{ row.orgs }}</span>
+      <span>{{ row.participants }}</span>
+      <span class="sports-page__actions">
+        <button type="button" class="sports-page__icon-btn"
+          (click)="$event.preventDefault(); $event.stopPropagation(); onEditSport(row.sport)"
+          [attr.aria-label]="('common.edit' | translate) + ' ' + row.sport.name"
+          [attr.title]="'common.edit' | translate">
+          <app-sports-icon name="edit" />
+        </button>
+        <button type="button" class="sports-page__icon-btn sports-page__icon-btn--danger"
+          (click)="$event.preventDefault(); $event.stopPropagation(); onDelete(row.sport)"
+          [attr.aria-label]="('common.delete' | translate) + ' ' + row.sport.name"
+          [attr.title]="'common.delete' | translate">
+          <app-sports-icon name="delete" />
+        </button>
+      </span>
+    </a>
+    } @empty {
+    <div class="sports-page__empty">{{ 'sports.empty.filter' | translate }}</div>
+    }
+  </div>
+  }
+
+
+</section>

@@ -1,0 +1,298 @@
+<section class="admin-page">
+  <div class="admin-page__breadcrumbs">
+    <a routerLink="/system-config" class="admin-page__breadcrumb-link">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+      {{ 'configReq.back' | translate }}
+    </a>
+  </div>
+
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">{{ 'configReq.title' | translate }}</h1>
+      <p class="admin-page__subtitle">{{ 'configReq.subtitle' | translate }}</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">{{ 'configReq.pending' | translate }}</span>
+        <span class="admin-page__metric-value">{{ counts().pending }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">{{ 'configReq.approved' | translate }}</span>
+        <span class="admin-page__metric-value">{{ counts().approved }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">{{ 'configReq.rejected' | translate }}</span>
+        <span class="admin-page__metric-value">{{ counts().rejected }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input
+      class="admin-page__search"
+      type="search"
+      placeholder="Search requests by key, requester or note..."
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+    <div class="admin-page__chips">
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'pending'"
+        (click)="setFilter('pending')"
+      >
+        {{ 'configReq.pending' | translate }}
+      </button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'approved'"
+        (click)="setFilter('approved')"
+      >
+        {{ 'configReq.approved' | translate }}
+      </button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'rejected'"
+        (click)="setFilter('rejected')"
+      >
+        {{ 'configReq.rejected' | translate }}
+      </button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'ALL'"
+        (click)="setFilter('ALL')"
+      >
+        {{ 'configReq.all' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage() && !selectedRequest() && !rejectingRequest()) {
+    <p class="admin-page__error" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <div class="admin-page__table requests-table">
+    <div class="admin-page__row admin-page__row--head requests-table__row">
+      <span>{{ 'configReq.colKey' | translate }}</span>
+      <span>{{ 'configReq.colType' | translate }}</span>
+      <span>{{ 'configReq.colRequestedBy' | translate }}</span>
+      <span>{{ 'configReq.colSubmitted' | translate }}</span>
+      <span>{{ 'configReq.colStatus' | translate }}</span>
+      <span>{{ 'configReq.colActions' | translate }}</span>
+    </div>
+    @for (row of filteredRequests(); track trackById($index, row)) {
+      <div class="admin-page__row requests-table__row">
+        <span class="admin-page__cell-strong">{{ getConfigKey(row.configurationId) }}</span>
+        <span>
+          <span class="admin-page__pill" [class]="row.previousValue !== null ? 'edit-pill' : 'create-pill'">
+            {{ getRequestType(row) }}
+          </span>
+        </span>
+        <span class="admin-page__cell-muted">{{ row.requestedBy }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.createdAt) }}</span>
+        <span>
+          <span class="admin-page__pill" [class]="statusPillModifier(row.status)">
+            {{ statusLabel(row.status) }}
+          </span>
+        </span>
+        <span class="requests-table__actions">
+          <button
+            type="button"
+            class="admin-page__btn admin-page__btn--primary"
+            (click)="viewDetails(row)"
+          >
+            {{ 'configReq.review' | translate }}
+          </button>
+        </span>
+      </div>
+    } @empty {
+      @if (loading()) {
+        @for (s of skeletonRows; track s) {
+          <div class="admin-page__row requests-table__row">
+            <span><app-skeleton width="60%" /></span>
+            <span><app-skeleton width="48px" height="18px" /></span>
+            <span><app-skeleton width="55%" /></span>
+            <span><app-skeleton width="50%" /></span>
+            <span><app-skeleton width="56px" height="18px" /></span>
+            <span><app-skeleton width="72px" height="30px" /></span>
+          </div>
+        }
+      } @else {
+        <div class="admin-page__empty">{{ 'configReq.empty' | translate }}</div>
+      }
+    }
+  </div>
+</section>
+
+<!-- Review Details Modal -->
+@if (selectedRequest(); as req) {
+  @if (!rejectingRequest() && !pendingApproval() && !pendingRejection()) {
+    <div
+      class="modal-backdrop"
+      role="presentation"
+      tabindex="-1"
+      (click)="onBackdropClick($event, 'details')"
+      (keydown.escape)="closeModal()"
+    >
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="details-modal-title">
+      <header class="modal__header">
+        <div>
+          <h2 id="details-modal-title" class="modal__title">{{ 'configReq.modalTitle' | translate }}</h2>
+          <p class="modal__subtitle">{{ 'configReq.keyLabel' | translate }} <strong>{{ getConfigKey(req.configurationId) }}</strong></p>
+        </div>
+        <button type="button" class="modal__close" (click)="closeModal()" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div class="request-details">
+          <div class="request-details__meta">
+            <div><strong>{{ 'configReq.requestedByLabel' | translate }}</strong> {{ req.requestedBy }}</div>
+            <div><strong>{{ 'configReq.submittedLabel' | translate }}</strong> {{ formatDate(req.createdAt) }}</div>
+            <div>
+              <strong>{{ 'configReq.statusLabel' | translate }}</strong>
+              <span class="admin-page__pill request-details__status-pill" [class]="statusPillModifier(req.status)">
+                {{ statusLabel(req.status) }}
+              </span>
+            </div>
+            @if (req.reviewedBy) {
+              <div><strong>{{ 'configReq.reviewedByLabel' | translate }}</strong> {{ req.reviewedBy }}</div>
+            }
+          </div>
+
+          <div class="request-details__note">
+            <strong>{{ 'configReq.changeNote' | translate }}</strong>
+            <p>{{ req.newNote || ('configReq.noDescription' | translate) }}</p>
+          </div>
+
+          @if (req.rejectionReason) {
+            <div class="request-details__note request-details__note--rejected">
+              <strong>{{ 'configReq.rejectionReasonLabel' | translate }}</strong>
+              <p>{{ req.rejectionReason }}</p>
+            </div>
+          }
+
+          <!-- JSON Diff Preview -->
+          <div class="json-diff">
+            <div class="json-diff__pane">
+              <span class="json-diff__title">{{ 'configReq.currentConfig' | translate }}</span>
+              <pre class="json-diff__pre"><code>{{ prettifyJson(req.previousValue) }}</code></pre>
+            </div>
+            <div class="json-diff__pane">
+              <span class="json-diff__title">{{ 'configReq.requestedConfig' | translate }}</span>
+              <pre class="json-diff__pre json-diff__pre--new"><code>{{ prettifyJson(req.newValue) }}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        @if (errorMessage()) {
+          <p class="modal__error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        @if (req.status === 'pending' && isAdmin()) {
+          <div class="modal__actions">
+            <button
+              type="button"
+              class="admin-page__btn admin-page__btn--danger"
+              [disabled]="submitting()"
+              (click)="startReject(req)"
+            >
+              {{ 'configReq.reject' | translate }}
+            </button>
+            <button
+              type="button"
+              class="admin-page__btn admin-page__btn--primary"
+              [disabled]="submitting()"
+              (click)="approve(req)"
+            >
+              {{ submitting() ? ('configReq.approving' | translate) : ('configReq.approve' | translate) }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+    </div>
+  }
+}
+
+<!-- Rejection Reason Dialog Modal -->
+@if (rejectingRequest(); as req) {
+  @if (!pendingRejection()) {
+    <div
+      class="modal-backdrop"
+      role="presentation"
+      tabindex="-1"
+      (click)="onBackdropClick($event, 'reject')"
+      (keydown.escape)="cancelReject()"
+    >
+      <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
+        <header class="modal__header modal__header--with-back">
+          <div class="modal__header-group">
+            <button
+              type="button"
+              class="modal__back"
+              (click)="cancelReject()"
+              aria-label="Go back to review details"
+              title="Back"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </button>
+            <h2 id="reject-modal-title" class="modal__title">{{ 'configReq.rejectionReasonTitle' | translate }}</h2>
+          </div>
+          <button type="button" class="modal__close" (click)="closeModal()" aria-label="Close" title="Close">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="modal__body">
+          <p>{{ 'configReq.rejectPromptPre' | translate }} <strong>{{ getConfigKey(req.configurationId) }}</strong>:</p>
+          
+          <textarea
+            class="rejection-textarea"
+            rows="4"
+            placeholder="Enter rejection reason here..."
+            [(ngModel)]="rejectionReason"
+          ></textarea>
+
+          @if (errorMessage()) {
+            <p class="modal__error" role="alert">{{ errorMessage() }}</p>
+          }
+
+          <div class="modal__actions">
+            <button
+              type="button"
+              class="admin-page__btn admin-page__btn--danger"
+              [disabled]="submitting() || !rejectionReason().trim()"
+              (click)="submitRejection()"
+            >
+              {{ submitting() ? ('configReq.rejecting' | translate) : ('configReq.rejectRequest' | translate) }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+@if (approveConfirmData(); as data) {
+  <app-confirm-dialog
+    [data]="data"
+    (confirmed)="confirmApprove()"
+    (cancelled)="pendingApproval.set(null)"
+  />
+}
+
+@if (rejectConfirmData(); as data) {
+  <app-confirm-dialog
+    [data]="data"
+    (confirmed)="confirmReject()"
+    (cancelled)="pendingRejection.set(null)"
+  />
+}

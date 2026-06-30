@@ -1,0 +1,33 @@
+<section class="strip">
+  <div class="strip__lead">
+    <span class="strip__heading">{{ 'publishing.strip.heading' | translate }}</span>
+    <span class="strip__count">
+      {{ summary().connected }} / {{ summary().total }} {{ 'publishing.strip.channels' | translate }}
+    </span>
+  </div>
+
+  <ul class="strip__pills">
+    @for (pill of pills(); track trackByPlatform($index, pill)) {
+      <li
+        class="strip__pill"
+        [class.strip__pill--on]="pill.connected"
+        [class.strip__pill--demo]="pill.mode === 'DEMO'"
+        [class.strip__pill--pending]="pill.mode === 'PENDING'"
+        [title]="pill.label + ' - ' + (pill.connected ? ('publishing.status.connected' | translate) : pill.mode === 'PENDING' ? ('publishing.status.pendingReview' | translate) : ('publishing.status.notConnected' | translate))"
+      >
+        <span class="strip__dot" aria-hidden="true"></span>
+        <span class="strip__name">{{ pill.label }}</span>
+        @if (pill.mode === 'DEMO') {
+          <span class="strip__tag">DEMO</span>
+        } @else if (pill.mode === 'PENDING') {
+          <span class="strip__tag strip__tag--muted">SOON</span>
+        }
+      </li>
+    }
+  </ul>
+
+  <button type="button" class="strip__btn" (click)="onManage()">
+    <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+    {{ 'publishing.connections.manage' | translate }}
+  </button>
+</section>

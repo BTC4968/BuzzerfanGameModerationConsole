@@ -1,0 +1,340 @@
+<div
+  class="dialog-backdrop"
+  role="presentation"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+>
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="titleText()"
+    [class.dialog--organisation]="kind() === 'organisation'"
+    [class.dialog--participant]="kind() === 'participant'"
+    [class.dialog--member]="kind() === 'member'"
+  >
+    <header class="dialog__header">
+      <div>
+        <h2 class="dialog__title">{{ titleText() }}</h2>
+        <p class="dialog__subtitle">{{ copy().subtitle }}</p>
+      </div>
+      <button type="button" class="dialog__close" (click)="closed.emit()" [attr.aria-label]="'common.close' | translate">
+        <app-sports-icon name="close" />
+      </button>
+    </header>
+
+    <form class="dialog__body" (submit)="$event.preventDefault(); onSubmit()">
+      @if (kind() !== 'organisation' && kind() !== 'body' && kind() !== 'participant' && kind() !== 'member') {
+        <label class="dialog__field">
+          <span class="dialog__label">{{ copy().nameLabel }}</span>
+          <input
+            class="dialog__input"
+            type="text"
+            autocomplete="off"
+            [placeholder]="copy().namePlaceholder"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="name"
+            required
+          />
+          <span class="dialog__hint">{{ copy().nameHint }}</span>
+        </label>
+      }
+
+      @switch (kind()) {
+        @case ('sport') {
+          <label class="dialog__field dialog__field--sport-emoji">
+            <span class="dialog__label">{{ 'sports.dialog.addIconColor' | translate }}</span>
+            <div class="dialog__color-row">
+              <button
+                type="button"
+                class="dialog__icon-chip"
+                (click)="chooseEmoji()"
+                [attr.aria-label]="emoji().trim().length > 0 ? ('sports.dialog.changeEmoji' | translate) : ('sports.dialog.chooseEmoji' | translate)"
+                [title]="emoji().trim().length > 0 ? ('sports.dialog.changeEmoji' | translate) : ('sports.dialog.chooseEmoji' | translate)"
+                [style.backgroundColor]="color()"
+                [style.borderColor]="color()"
+                [style.color]="iconChipForeground()"
+              >
+                @if (emoji().trim().length > 0) {
+                  {{ emoji() }}
+                } @else {
+                  <app-sports-icon name="add" />
+                }
+              </button>
+              <div class="dialog__color-picker-wrap">
+                <button type="button" class="dialog__color-trigger">
+                  {{ color().toUpperCase() }}
+                </button>
+                <input
+                  class="dialog__color-picker"
+                  type="color"
+                  [value]="color()"
+                  (input)="color.set($any($event.target).value)"
+                  [attr.aria-label]="'sports.dialog.pickColor' | translate"
+                />
+              </div>
+            </div>
+            @if (emojiPickerOpen()) {
+              <div class="dialog__emoji-picker" role="group" [attr.aria-label]="'sports.dialog.enterEmoji' | translate">
+                <div class="dialog__emoji-picker-header">
+                  <span>{{ 'sports.dialog.enterEmoji' | translate }}</span>
+                  <button type="button" class="dialog__emoji-picker-close" (click)="closeEmojiPicker()" [attr.aria-label]="'sports.dialog.closeEmojiPicker' | translate">
+                    <app-sports-icon name="close" />
+                  </button>
+                </div>
+                <div class="dialog__emoji-entry-row">
+                  <input
+                    class="dialog__input dialog__emoji-input"
+                    type="text"
+                    inputmode="text"
+                    maxlength="4"
+                    placeholder="⚽"
+                    [ngModel]="emojiDraft()"
+                    (ngModelChange)="emojiDraft.set($event)"
+                    name="emojiDraft"
+                    aria-label="Emoji"
+                  />
+                  <button type="button" class="dialog__emoji-confirm" (click)="confirmEmoji()">
+                    {{ 'sports.dialog.add' | translate }}
+                  </button>
+                </div>
+                <span class="dialog__hint">{{ 'sports.dialog.emojiHint' | translate }}</span>
+              </div>
+            }
+          </label>
+        }
+        @case ('organisation') {
+          <div class="dialog__organisation-layout">
+            <label class="dialog__upload-panel">
+              <span class="dialog__upload-preview">
+                @if (imageUrl()) {
+                  <img [src]="imageUrl()" [alt]="'sports.dialog.previewAlt' | translate" />
+                } @else {
+                  <app-sports-icon name="image" />
+                }
+              </span>
+              <span class="dialog__upload-title">{{ 'sports.dialog.uploadImage' | translate }}</span>
+              <span class="dialog__upload-hint">{{ 'sports.dialog.uploadHint' | translate }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                class="dialog__upload-input"
+                (change)="onImagePicked($event)"
+              />
+            </label>
+
+            <div class="dialog__organisation-fields">
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().nameLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  autocomplete="off"
+                  [placeholder]="copy().namePlaceholder"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  name="name"
+                  required
+                />
+                <span class="dialog__hint">{{ copy().nameHint }}</span>
+              </label>
+
+              <label class="dialog__field">
+                <div class="dialog__link-row">
+                  <span class="dialog__label">{{ copy().handleLabel }}</span>
+                  <input
+                    class="dialog__input dialog__input--link"
+                    type="text"
+                    [placeholder]="copy().handlePlaceholder ?? ''"
+                    [ngModel]="handle()"
+                    (ngModelChange)="handle.set($event)"
+                    name="handle"
+                  />
+                </div>
+              </label>
+            </div>
+          </div>
+        }
+        @case ('participant') {
+          <div class="dialog__organisation-layout">
+            <label class="dialog__upload-panel">
+              <span class="dialog__upload-preview">
+                @if (imageUrl()) {
+                  <img [src]="imageUrl()" [alt]="'sports.dialog.previewAlt' | translate" />
+                } @else {
+                  <app-sports-icon name="image" />
+                }
+              </span>
+              <span class="dialog__upload-title">{{ 'sports.dialog.uploadImage' | translate }}</span>
+              <span class="dialog__upload-hint">{{ 'sports.dialog.uploadHint' | translate }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                class="dialog__upload-input"
+                (change)="onImagePicked($event)"
+              />
+            </label>
+
+            <div class="dialog__organisation-fields">
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().nameLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  autocomplete="off"
+                  [placeholder]="copy().namePlaceholder"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  name="name"
+                  required
+                />
+                <span class="dialog__hint">{{ copy().nameHint }}</span>
+              </label>
+
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().handleLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  [placeholder]="copy().handlePlaceholder ?? ''"
+                  [ngModel]="handle()"
+                  (ngModelChange)="handle.set($event)"
+                  name="handle"
+                />
+                <span class="dialog__hint">{{ copy().handleHint }}</span>
+              </label>
+            </div>
+          </div>
+        }
+        @case ('body') {
+          <div class="dialog__organisation-layout">
+            <label class="dialog__upload-panel">
+              <span class="dialog__upload-preview">
+                @if (imageUrl()) {
+                  <img [src]="imageUrl()" [alt]="'sports.dialog.previewAlt' | translate" />
+                } @else {
+                  <app-sports-icon name="image" />
+                }
+              </span>
+              <span class="dialog__upload-title">{{ 'sports.dialog.uploadImage' | translate }}</span>
+              <span class="dialog__upload-hint">{{ 'sports.dialog.uploadHint' | translate }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                class="dialog__upload-input"
+                (change)="onImagePicked($event)"
+              />
+            </label>
+
+            <div class="dialog__organisation-fields">
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().nameLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  autocomplete="off"
+                  [placeholder]="copy().namePlaceholder"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  name="name"
+                  required
+                />
+                <span class="dialog__hint">{{ copy().nameHint }}</span>
+              </label>
+
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().handleLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  [placeholder]="copy().handlePlaceholder ?? ''"
+                  [ngModel]="handle()"
+                  (ngModelChange)="handle.set($event)"
+                  name="handle"
+                />
+                <span class="dialog__hint">{{ copy().handleHint }}</span>
+              </label>
+            </div>
+          </div>
+        }
+        @case ('member') {
+          <div class="dialog__organisation-layout">
+            <label class="dialog__upload-panel">
+              <span class="dialog__upload-preview">
+                @if (imageUrl()) {
+                  <img [src]="imageUrl()" [alt]="'sports.dialog.previewAlt' | translate" />
+                } @else {
+                  <app-sports-icon name="image" />
+                }
+              </span>
+              <span class="dialog__upload-title">{{ 'sports.dialog.uploadImage' | translate }}</span>
+              <span class="dialog__upload-hint">{{ 'sports.dialog.uploadHint' | translate }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                class="dialog__upload-input"
+                (change)="onImagePicked($event)"
+              />
+            </label>
+
+            <div class="dialog__organisation-fields">
+              <label class="dialog__field">
+                <span class="dialog__label">{{ copy().nameLabel }}</span>
+                <input
+                  class="dialog__input"
+                  type="text"
+                  autocomplete="off"
+                  [placeholder]="copy().namePlaceholder"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                  name="name"
+                  required
+                />
+                <span class="dialog__hint">{{ copy().nameHint }}</span>
+              </label>
+
+              <label class="dialog__field">
+                <span class="dialog__label">{{ 'sports.dialog.squadNumber' | translate }}</span>
+                <input
+                  class="dialog__input"
+                  type="number"
+                  min="1"
+                  max="99"
+                  placeholder="e.g. 10"
+                  [ngModel]="memberNumber()"
+                  (ngModelChange)="memberNumber.set($event)"
+                  name="number"
+                />
+              </label>
+
+              <label class="dialog__field">
+                <span class="dialog__label">{{ 'sports.dialog.position' | translate }}</span>
+                <select
+                  class="dialog__input"
+                  [ngModel]="role()"
+                  (ngModelChange)="role.set($event)"
+                  name="role"
+                >
+                  @for (r of roles; track r) {
+                    <option [value]="r">{{ r }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+          </div>
+        }
+        @default {}
+      }
+
+      <footer class="dialog__footer">
+        <button type="button" class="dialog__btn dialog__btn--ghost" (click)="closed.emit()">
+          {{ 'common.cancel' | translate }}
+        </button>
+        <button type="submit" class="dialog__btn dialog__btn--primary" [disabled]="!canSubmit()">
+          {{ submitLabel() }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

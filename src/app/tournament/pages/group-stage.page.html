@@ -1,0 +1,53 @@
+<section class="tournament-page">
+  <div class="tournament-page__kpis">
+    <app-kpi-tile [label]="'tournament.groups.groups' | translate" [value]="groups().length" />
+    <app-kpi-tile [label]="'tournament.groups.clubs' | translate" [value]="totalClubs()" />
+    <app-kpi-tile [label]="'tournament.groups.topPoints' | translate" [value]="topPoints()" />
+    <app-kpi-tile [label]="'tournament.groups.totalPoints' | translate" [value]="totalPoints()" />
+  </div>
+
+  @if (isLoading()) {
+    <div class="tournament-page__empty">{{ 'tournament.groups.loading' | translate }}</div>
+  } @else if (!hasGroups()) {
+    <div class="tournament-page__empty">{{ 'tournament.groups.empty' | translate }}</div>
+  } @else {
+    @for (group of groups(); track group.name) {
+      <section class="tournament-page__section">
+        <div class="tournament-page__section-header">
+          <div>
+            <h2 class="tournament-page__section-title">{{ group.name }}</h2>
+            <p class="tournament-page__section-subtitle">{{ group.subtitle }}</p>
+          </div>
+          <span class="tournament-page__section-meta">{{ group.standings.length }} {{ 'tournament.groups.clubCountSuffix' | translate }}</span>
+        </div>
+
+        <div class="tournament-page__table">
+          <div class="tournament-page__row tournament-page__row--head tournament-page__row--group">
+            <span>{{ 'tournament.groups.club' | translate }}</span>
+            <span>{{ 'tournament.groups.played' | translate }}</span>
+            <span>{{ 'tournament.groups.wins' | translate }}</span>
+            <span>{{ 'tournament.groups.draws' | translate }}</span>
+            <span>{{ 'tournament.groups.losses' | translate }}</span>
+            <span>{{ 'tournament.groups.gd' | translate }}</span>
+            <span>{{ 'tournament.groups.gf' | translate }}</span>
+            <span>{{ 'tournament.groups.ga' | translate }}</span>
+            <span>{{ 'tournament.groups.points' | translate }}</span>
+          </div>
+          @for (row of group.standings; track row.clubId) {
+            <div class="tournament-page__row tournament-page__row--group">
+              <span class="tournament-page__cell-strong">{{ tournament.resolveClubName(row.clubId) }}</span>
+              <span>{{ row.played }}</span>
+              <span>{{ row.won }}</span>
+              <span>{{ row.drawn }}</span>
+              <span>{{ row.lost }}</span>
+              <span class="tournament-page__cell-strong">{{ row.goalDifference }}</span>
+              <span>{{ row.goalsFor }}</span>
+              <span>{{ row.goalsAgainst }}</span>
+              <span class="tournament-page__cell-strong">{{ row.points }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

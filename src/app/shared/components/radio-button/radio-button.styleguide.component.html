@@ -1,0 +1,18 @@
+<section class="radio-styleguide">
+  <h2 class="text-headline-large">Radio Button</h2>
+
+  <div class="radio-styleguide__subsection">
+    <h3 class="text-headline-small">Interactive - click to select</h3>
+    <div class="radio-styleguide__demo">
+      @for (opt of options(); track opt.value) {
+        <app-radio-button
+          [label]="opt.label"
+          [value]="opt.value"
+          [checked]="isSelected(opt.value)"
+          (click)="selectOption(opt.value)"
+        />
+      }
+    </div>
+    <pre class="radio-styleguide__code"><code [innerText]="interactiveCode"></code></pre>
+  </div>
+</section>

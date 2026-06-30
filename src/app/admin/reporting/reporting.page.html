@@ -1,0 +1,77 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Reporting</h1>
+      <p class="admin-page__subtitle">User-reported content awaiting moderator review.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Open</span>
+        <span class="admin-page__metric-value">{{ counts().open }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Resolved</span>
+        <span class="admin-page__metric-value">{{ counts().resolved }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Dismissed</span>
+        <span class="admin-page__metric-value">{{ counts().dismissed }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input
+      class="admin-page__search"
+      type="search"
+      placeholder="Search by handle, category or excerpt"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+    <div class="admin-page__chips">
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'OPEN'" (click)="setFilter('OPEN')">Open</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'RESOLVED'" (click)="setFilter('RESOLVED')">Resolved</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'DISMISSED'" (click)="setFilter('DISMISSED')">Dismissed</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'ALL'" (click)="setFilter('ALL')">All</button>
+    </div>
+  </div>
+
+  <div class="admin-page__table reporting__table">
+    <div class="admin-page__row admin-page__row--head reporting__row">
+      <span>Category</span>
+      <span>Reported</span>
+      <span>Excerpt</span>
+      <span>Reporter</span>
+      <span>Filed</span>
+      <span>Status</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row reporting__row">
+        <span class="admin-page__cell-strong">{{ categoryLabel(row.category) }}</span>
+        <span>{{ row.reportedHandle }}</span>
+        <span class="admin-page__cell-muted reporting__excerpt">{{ row.excerpt }}</span>
+        <span class="admin-page__cell-muted">{{ row.reporterHandle }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.submittedAt) }}</span>
+        <span>
+          <span
+            class="admin-page__pill"
+            [class.admin-page__pill--warn]="row.status === 'OPEN'"
+            [class.admin-page__pill--success]="row.status === 'RESOLVED'"
+            [class.admin-page__pill--danger]="row.status === 'DISMISSED'"
+          >{{ row.status }}</span>
+        </span>
+        <span class="reporting__actions">
+          @if (row.status === 'OPEN') {
+            <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="resolve(row.id)">Resolve</button>
+            <button type="button" class="admin-page__btn" (click)="dismiss(row.id)">Dismiss</button>
+          } @else {
+            <span class="admin-page__cell-muted">Closed</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No reports match the current filter.</div>
+    }
+  </div>
+</section>

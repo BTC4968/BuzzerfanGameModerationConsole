@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "ng build --configuration=production",
+  "outputDirectory": "dist/buzzer-game-moderation-console/browser",
+  "framework": null,
+  "installCommand": "npm install --ignore-scripts",
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

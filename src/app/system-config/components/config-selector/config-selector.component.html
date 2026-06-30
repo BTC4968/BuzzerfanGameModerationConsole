@@ -1,0 +1,48 @@
+<div class="config-selector" [class.config-selector--open]="open()">
+  <button
+    type="button"
+    class="config-selector__trigger"
+    [disabled]="disabled()"
+    (click)="toggle()"
+  >
+    <span class="config-selector__label">{{ selectedLabel() }}</span>
+    <span class="material-symbols-outlined config-selector__caret" aria-hidden="true">
+      expand_more
+    </span>
+  </button>
+
+  @if (open()) {
+    <div class="config-selector__popover">
+      <input
+        type="search"
+        class="config-selector__search"
+        placeholder="Search by key or description"
+        [value]="query()"
+        (input)="onQueryInput($any($event.target).value)"
+        autocomplete="off"
+      />
+
+      @if (filtered().length === 0) {
+        <p class="config-selector__empty">{{ 'systemConfig.selector.noMatch' | translate }}</p>
+      } @else {
+        <ul class="config-selector__list">
+          @for (item of filtered(); track trackById($index, item)) {
+            <li>
+              <button
+                type="button"
+                class="config-selector__item"
+                [class.config-selector__item--active]="item.id === selectedId()"
+                (click)="choose(item)"
+              >
+                <span class="config-selector__item-key">{{ item.key }}</span>
+                @if (item.description) {
+                  <span class="config-selector__item-note">{{ item.description }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

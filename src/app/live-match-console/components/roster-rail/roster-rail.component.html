@@ -1,0 +1,141 @@
+<aside
+  class="roster-rail"
+  [class.roster-rail--left]="board().side === 'home'"
+  [class.roster-rail--right]="board().side === 'away'"
+  [class.roster-rail--drawer-open]="drawerOpen()"
+  [attr.aria-label]="board().sideLabel + ' roster preview'"
+>
+  <div class="roster-rail__header">
+    <span>{{ 'lmc.no' | translate }}</span>
+    <span>{{ 'lmc.player' | translate }}</span>
+    <span>{{ 'lmc.role' | translate }}</span>
+  </div>
+
+  <div class="roster-rail__group-label">{{ 'lmc.onField' | translate }}</div>
+  @for (player of board().fieldPlayers; track player.id) {
+    <div
+      class="roster-rail__row"
+      [class.roster-rail__row--inactive]="player.status !== 'active'"
+      [class.roster-rail__row--selected]="isSelected(player.id)"
+      [attr.role]="player.status === 'active' ? 'button' : null"
+      [attr.tabindex]="player.status === 'active' ? 0 : null"
+      [attr.aria-pressed]="player.status === 'active' ? isSelected(player.id) : null"
+      (click)="onPlayerSelect(player)"
+      (keydown.enter)="onPlayerSelect(player)"
+      (keydown.space)="$event.preventDefault(); onPlayerSelect(player)"
+    >
+      <span class="roster-rail__number">{{ player.jerseyNumber }}</span>
+      <span class="roster-rail__name">{{ player.displayName }}</span>
+      <span class="roster-rail__role" [attr.title]="player.position | playerPosition:'title'">
+        {{ player.position | playerPosition }}
+      </span>
+      @if (player.status === 'active') {
+        <div
+          class="roster-rail__overlay roster-rail__overlay--field"
+          aria-label="Player actions"
+          tabindex="0"
+          (click)="$event.stopPropagation(); onSelectionClear()"
+          (dblclick)="onSelectionClear()"
+          (keydown.enter)="$event.stopPropagation(); onSelectionClear()"
+          (keydown.space)="$event.preventDefault(); $event.stopPropagation(); onSelectionClear()"
+        >
+          @if (player.yellowCards === 0) {
+            <button
+              type="button"
+              class="roster-rail__action roster-rail__action--yellow"
+              [disabled]="!canEditEvents()"
+              title="Yellow card"
+              (click)="$event.stopPropagation(); onPlayerAction('card-yellow', player)"
+              (dblclick)="$event.stopPropagation()"
+            >
+              <img
+                class="roster-rail__action-icon"
+                src="/assets/icons/live-match-console/yellow-card.svg"
+                alt=""
+                aria-hidden="true"
+              >
+            </button>
+          }
+          <button
+            type="button"
+            class="roster-rail__action roster-rail__action--red"
+            [disabled]="!canEditEvents()"
+            title="Red card"
+            (click)="$event.stopPropagation(); onPlayerAction('card-red', player)"
+            (dblclick)="$event.stopPropagation()"
+          >
+            <img
+              class="roster-rail__action-icon"
+              src="/assets/icons/live-match-console/red-card.svg"
+              alt=""
+              aria-hidden="true"
+            >
+          </button>
+          <button
+            type="button"
+            class="roster-rail__action roster-rail__action--sub"
+            [disabled]="!canEditEvents()"
+            title="Substitute out"
+            (click)="$event.stopPropagation(); onPlayerAction('sub-out', player)"
+            (dblclick)="$event.stopPropagation()"
+          >
+            <img
+              class="roster-rail__action-icon"
+              src="/assets/icons/live-match-console/sub-out.svg"
+              alt=""
+              aria-hidden="true"
+            >
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="roster-rail__group-label">{{ 'lmc.bench' | translate }}</div>
+  @for (player of board().benchPlayers; track player.id) {
+    <div
+      class="roster-rail__row"
+      [class.roster-rail__row--inactive]="player.status !== 'active'"
+      [class.roster-rail__row--selected]="isSelected(player.id)"
+      [attr.role]="player.status === 'active' ? 'button' : null"
+      [attr.tabindex]="player.status === 'active' ? 0 : null"
+      [attr.aria-pressed]="player.status === 'active' ? isSelected(player.id) : null"
+      (click)="onPlayerSelect(player)"
+      (keydown.enter)="onPlayerSelect(player)"
+      (keydown.space)="$event.preventDefault(); onPlayerSelect(player)"
+    >
+      <span class="roster-rail__number">{{ player.jerseyNumber }}</span>
+      <span class="roster-rail__name">{{ player.displayName }}</span>
+      <span class="roster-rail__role" [attr.title]="player.position | playerPosition:'title'">
+        {{ player.position | playerPosition }}
+      </span>
+      @if (player.status === 'active') {
+        <div
+          class="roster-rail__overlay roster-rail__overlay--bench"
+          aria-label="Player actions"
+          tabindex="0"
+          (click)="$event.stopPropagation(); onSelectionClear()"
+          (dblclick)="onSelectionClear()"
+          (keydown.enter)="$event.stopPropagation(); onSelectionClear()"
+          (keydown.space)="$event.preventDefault(); $event.stopPropagation(); onSelectionClear()"
+        >
+          <button
+            type="button"
+            class="roster-rail__action roster-rail__action--sub"
+            [disabled]="!canEditEvents()"
+            title="Substitute in"
+            (click)="$event.stopPropagation(); onPlayerAction('sub-in', player)"
+            (dblclick)="$event.stopPropagation()"
+          >
+            <img
+              class="roster-rail__action-icon"
+              src="/assets/icons/live-match-console/sub-in.svg"
+              alt=""
+              aria-hidden="true"
+            >
+          </button>
+        </div>
+      }
+    </div>
+  }
+</aside>

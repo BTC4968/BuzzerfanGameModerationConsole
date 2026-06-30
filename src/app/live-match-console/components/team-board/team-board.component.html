@@ -1,0 +1,61 @@
+<article
+  class="team-board"
+  [class.team-board--home]="board().side === 'home'"
+  [class.team-board--away]="board().side === 'away'"
+>
+  <header class="team-board__header">
+    <div class="team-board__identity">
+      <div>
+        <h2 class="team-board__name">{{ board().clubName }}</h2>
+      </div>
+    </div>
+    <div class="team-board__side-tag">{{ board().sideLabel }}</div>
+  </header>
+
+  <div class="team-board__main">
+    <section class="stats-grid">
+        @for (stat of board().stats; track stat.label) {
+          <div class="stat-box" [class.stat-box--possession]="stat.key === 'possession'">
+            @if (stat.key === 'possession') {
+              <span class="stat-box__label">
+                <span class="stat-box__label-full">{{ 'lmc.possession' | translate }}</span>
+                <span class="stat-box__label-short">{{ 'lmc.poss' | translate }}</span>
+              </span>
+            } @else {
+              <span class="stat-box__label">{{ stat.label }}</span>
+            }
+            <div class="stat-box__controls">
+              <button
+                type="button"
+                [attr.aria-label]="'Decrease ' + stat.label"
+                [disabled]="!isMatchLive()"
+                (click)="onAdjustStat(stat.key, -(stat.step ?? 1))"
+              >
+                -
+              </button>
+              <strong>{{ stat.value }}{{ stat.unit ?? '' }}</strong>
+              <button
+                type="button"
+                [attr.aria-label]="'Increase ' + stat.label"
+                [disabled]="!isMatchLive()"
+                (click)="onAdjustStat(stat.key, stat.step ?? 1)"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+  </div>
+
+  <section class="utility-strip">
+    <div class="utility-strip__card">
+      <span>{{ 'lmc.field' | translate }}</span>
+      <div><strong>{{ fieldCount() }}</strong><strong>{{ 'lmc.active' | translate }}</strong></div>
+    </div>
+    <div class="utility-strip__card">
+      <span>{{ 'lmc.substitutions' | translate }}</span>
+      <div><strong>{{ readySubCount() }}</strong><strong>{{ 'lmc.ready' | translate }}</strong></div>
+    </div>
+  </section>
+</article>

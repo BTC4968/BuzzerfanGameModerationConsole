@@ -1,0 +1,62 @@
+<section class="dropdown-styleguide">
+  <h2 class="text-headline-large">Dropdown</h2>
+
+  <!-- Big Size -->
+  <div class="dropdown-styleguide__subsection">
+    <h3 class="text-headline-small">Big Size</h3>
+    <div class="dropdown-styleguide__demo">
+      <app-dropdown
+        [options]="options"
+        [(selectedValue)]="selectedValue"
+        size="big"
+        placeholder="Select an option">
+      </app-dropdown>
+    </div>
+    <pre class="dropdown-styleguide__code"><code [innerText]="basicBigCode"></code></pre>
+  </div>
+
+  <!-- Small Size -->
+  <div class="dropdown-styleguide__subsection">
+    <h3 class="text-headline-small">Small Size</h3>
+    <div class="dropdown-styleguide__demo">
+      <app-dropdown
+        [options]="options"
+        [(selectedValue)]="selectedValue"
+        size="small"
+        placeholder="Select an option">
+      </app-dropdown>
+    </div>
+    <pre class="dropdown-styleguide__code"><code [innerText]="basicSmallCode"></code></pre>
+  </div>
+
+  <!-- Disabled Big -->
+  <div class="dropdown-styleguide__subsection">
+    <h3 class="text-headline-small">Disabled Big</h3>
+    <div class="dropdown-styleguide__demo">
+      <app-dropdown
+        [options]="options"
+        [(selectedValue)]="selectedValue"
+        size="big"
+        [disabled]="true"
+        placeholder="Select an option">
+      </app-dropdown>
+    </div>
+    <pre class="dropdown-styleguide__code"><code [innerText]="disabledBigCode"></code></pre>
+  </div>
+
+  <!-- Disabled Small -->
+  <div class="dropdown-styleguide__subsection">
+    <h3 class="text-headline-small">Disabled Small</h3>
+    <div class="dropdown-styleguide__demo">
+      <app-dropdown
+        [options]="options"
+        [(selectedValue)]="selectedValue"
+        size="small"
+        [disabled]="true"
+        placeholder="Select an option">
+      </app-dropdown>
+    </div>
+    <pre class="dropdown-styleguide__code"><code [innerText]="disabledSmallCode"></code></pre>
+  </div>
+
+</section>

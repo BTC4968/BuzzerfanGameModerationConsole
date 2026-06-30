@@ -1,0 +1,96 @@
+<div class="chart-catalogue">
+  <header class="chart-catalogue__header">
+    <h1 class="chart-catalogue__title">
+      {{ 'shell.sidebar.nav.chartCatalogue' | translate }}
+    </h1>
+    <p class="chart-catalogue__subtitle">
+      {{ 'chartCatalogue.subtitle' | translate }}
+    </p>
+  </header>
+
+  <div class="chart-catalogue__container">
+    <aside class="chart-catalogue__sidebar">
+      <h3 class="chart-catalogue__sidebar-title">Components</h3>
+      <button class="chart-catalogue__accordion-header" [attr.aria-expanded]="isAccordionOpen()"
+        (click)="toggleAccordion()">
+        Charts
+        <span class="chart-catalogue__accordion-icon">
+          <span class="material-symbols-outlined">
+            {{ isAccordionOpen() ? 'expand_less' : 'expand_more' }}
+          </span>
+        </span>
+      </button>
+
+      <nav class="chart-catalogue__nav" [style.display]="isAccordionOpen() ? 'block' : 'none'">
+        @for (category of categories; track category.id) {
+        <button class="chart-catalogue__nav-item"
+          [class.chart-catalogue__nav-item--active]="selectedCategory() === category.id"
+          (click)="selectCategory(category.id)">
+          <span class="chart-catalogue__nav-label">{{ category.label }}</span>
+        </button>
+        }
+      </nav>
+    </aside>
+    <main class="chart-catalogue__content">
+      <div class="chart-catalogue__toolbar">
+        <h2 class="chart-catalogue__component-title">
+          {{ currentCategoryLabel() }}
+        </h2>
+        <div class="chart-catalogue__toolbar-actions">
+          <div class="chart-catalogue__tabs" role="tablist">
+            <button type="button" role="tab" class="chart-catalogue__tab"
+              [class.chart-catalogue__tab--active]="isViewMode('preview')" [attr.aria-selected]="isViewMode('preview')"
+              (click)="setView('preview')">
+              Preview
+            </button>
+            <button type="button" role="tab" class="chart-catalogue__tab"
+              [class.chart-catalogue__tab--active]="isViewMode('code')" [attr.aria-selected]="isViewMode('code')"
+              (click)="setView('code')">
+              Code
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      <div #showcase class="chart-catalogue__showcase"
+        [class.chart-catalogue__showcase--preview]="isViewMode('preview')"
+        [class.chart-catalogue__showcase--code]="isViewMode('code')">
+        @if (isViewMode('preview')) {
+        <!-- Grid View -->
+        <div class="chart-catalogue__charts-grid">
+          @for (chart of filteredCharts(); track chart.id) {
+          <div class="chart-catalogue__chart-card-wrapper">
+            <h4 class="chart-catalogue__chart-title">{{ chart.label }}</h4>
+            <div class="chart-catalogue__chart-card"
+              [class.chart-catalogue__chart-card--selected]="isChartSelected(chart.id)" role="button" tabindex="0"
+              (click)="selectChart(chart.id)" (keydown.enter)="selectChart(chart.id)"
+              (keydown.space)="selectChart(chart.id)">
+              <div class="chart-catalogue__chart-container">
+                <ng-container *ngComponentOutlet="chart.component; inputs: chart.inputs;"></ng-container>
+              </div>
+            </div>
+          </div>
+
+
+          }
+        </div>
+        } @else {
+        <div class="chart-catalogue__code-blocks">
+          @for (chart of filteredCharts(); track chart.id) {
+          <div class="chart-catalogue__code-block-wrapper"
+            [class.chart-catalogue__code-block-wrapper--active]="isChartSelected(chart.id)">
+            <div class="chart-catalogue__code-block-header">
+              <div class="chart-catalogue__code-block-title">
+                <span class="chart-catalogue__code-label">{{ chart.label }}</span>
+              </div>
+            </div>
+            <pre class="chart-catalogue__code-block"><code>{{ chart.codeSnippet }}</code></pre>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </main>
+  </div>
+</div>

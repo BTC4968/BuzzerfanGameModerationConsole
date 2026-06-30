@@ -1,0 +1,19 @@
+<button
+  type="button"
+  class="radio"
+  [class.radio--checked]="checked()"
+  [class.radio--disabled]="disabled()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? label()"
+  (click)="onSelect()"
+>
+  <span class="radio__circle" aria-hidden="true">
+    @if (checked()) {
+      <span class="radio__dot"></span>
+    }
+  </span>
+
+  @if (label()) {
+    <span class="radio__label">{{ label() }}</span>
+  }
+</button>

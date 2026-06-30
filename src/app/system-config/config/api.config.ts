@@ -1,0 +1,1 @@
+export const SYSTEM_CONFIG_API_BASE_URL = 'https://buzzer-game-moderation-backend.vercel.app';

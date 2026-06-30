@@ -1,0 +1,378 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">{{ 'payments.title' | translate }}</h1>
+      <p class="admin-page__subtitle">{{ 'payments.subtitle' | translate }}</p>
+    </div>
+    <div class="payments-fee">
+      <span class="payments-fee__label">{{ 'payments.fee.monthlyFee' | translate }}</span>
+      @if (editingFee()) {
+        <div class="payments-fee__edit">
+          <input
+            class="admin-page__search payments-fee__input"
+            type="number"
+            min="0"
+            step="0.01"
+            [ngModel]="feeEurosDraft()"
+            (ngModelChange)="feeEurosDraft.set($event)"
+            aria-label="Monthly fee in euros"
+          />
+          <button
+            type="button"
+            class="admin-page__btn admin-page__btn--primary"
+            [disabled]="submitting()"
+            (click)="saveFee()"
+          >
+            {{ 'common.save' | translate }}
+          </button>
+          <button type="button" class="admin-page__btn" (click)="cancelEditFee()">
+            {{ 'common.cancel' | translate }}
+          </button>
+        </div>
+      } @else {
+        <div class="payments-fee__view">
+          <strong class="payments-fee__value">{{ formatMoney(settings()?.monthlyFeeCents ?? 0) }}</strong>
+          <button type="button" class="admin-page__btn" (click)="startEditFee()">
+            {{ 'common.edit' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <div class="payments-kpis">
+    <app-kpi-tile [label]="'payments.kpi.revenue' | translate" [value]="formatMoney(revenueThisMonthCents())" />
+    <app-kpi-tile [label]="'payments.kpi.outstanding' | translate" [value]="formatMoney(outstandingCents())" />
+    <app-kpi-tile
+      [label]="'payments.kpi.paidThisMonth' | translate"
+      [value]="paidThisMonth() + ' / ' + activeStudents().length"
+    />
+    <app-kpi-tile [label]="'payments.kpi.activeStudents' | translate" [value]="activeStudents().length" />
+    <app-kpi-tile [label]="'payments.kpi.collectionRate' | translate" [value]="collectionRate() + '%'" />
+  </div>
+
+  <div class="admin-page__toolbar">
+    <label class="payments-month">
+      <span class="payments-month__label">{{ 'payments.toolbar.month' | translate }}</span>
+      <select
+        class="admin-page__search payments-month__select"
+        [ngModel]="selectedMonth()"
+        (ngModelChange)="setMonth($event)"
+      >
+        @for (m of monthOptions; track m) {
+          <option [value]="m">{{ formatMonth(m) }}</option>
+        }
+      </select>
+    </label>
+    <input
+      class="admin-page__search"
+      type="search"
+      [placeholder]="'payments.toolbar.searchPlaceholder' | translate"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+    <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="openAdd()">
+      {{ 'payments.toolbar.addStudent' | translate }}
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="admin-page__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="payments-table-wrap">
+    <table class="payments-table">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'payments.table.student' | translate }}</th>
+          <th scope="col">{{ formatMonth(selectedMonth()) }}</th>
+          <th scope="col">{{ 'payments.table.amountDue' | translate }}</th>
+          <th scope="col">{{ 'payments.table.totalPaid' | translate }}</th>
+          <th scope="col">{{ 'payments.table.paidMonths' | translate }}</th>
+          <th scope="col">{{ 'payments.table.lastPayment' | translate }}</th>
+          <th scope="col">{{ 'payments.table.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track trackByStudent($index, row)) {
+          <tr>
+            <th scope="row" class="payments-table__student">
+              <span class="payments-student">
+                <span class="payments-student__avatar" aria-hidden="true">
+                  {{ studentInitial(row.student.name) }}
+                </span>
+                <span class="payments-student__id">
+                  <span class="payments-student__name">{{ row.student.name }}</span>
+                  <span class="payments-student__meta">
+                    <span>{{ 'payments.table.joined' | translate }} {{ formatDate(row.joinedAt) }}</span>
+                    @if (row.hasAccount) {
+                      <span class="payments-student__badge payments-student__badge--linked">
+                        {{ 'payments.table.accountLinked' | translate }}
+                      </span>
+                    } @else {
+                      <span class="payments-student__badge">
+                        {{ 'payments.table.accountNone' | translate }}
+                      </span>
+                    }
+                  </span>
+                </span>
+              </span>
+            </th>
+            <td class="payments-table__status-cell">
+              <span class="admin-page__pill" [class]="statusPillModifier(row.monthStatus)">
+                {{ row.monthStatus }}
+              </span>
+            </td>
+            <td class="payments-table__amount">
+              @if (row.amountDueCents > 0) {
+                <span class="payments-table__due">{{ formatMoney(row.amountDueCents) }}</span>
+              } @else {
+                <span class="payments-table__muted">-</span>
+              }
+            </td>
+            <td class="payments-table__amount">{{ formatMoney(row.totalPaidCents) }}</td>
+            <td class="payments-table__months">
+              <span class="payments-progress">
+                <span class="payments-progress__track">
+                  <span class="payments-progress__fill" [style.width.%]="row.paidPercentage"></span>
+                </span>
+                <span class="payments-progress__label">
+                  {{ row.paidMonths }} / {{ row.billableMonths }} ({{ row.paidPercentage }}%)
+                </span>
+              </span>
+            </td>
+            <td class="payments-table__amount">
+              @if (row.lastPaidAt) {
+                {{ formatDate(row.lastPaidAt) }}
+              } @else {
+                <span class="payments-table__muted">{{ 'payments.table.never' | translate }}</span>
+              }
+            </td>
+            <td class="payments-table__actions">
+              @if (row.monthStatus === 'paid') {
+                <button type="button" class="admin-page__btn" disabled>
+                  {{ 'payments.table.paid' | translate }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="admin-page__btn admin-page__btn--primary"
+                  [disabled]="submitting()"
+                  (click)="requestMarkPaid(row)"
+                >
+                  {{ 'payments.table.markPaid' | translate }}
+                </button>
+              }
+              <button type="button" class="admin-page__btn" (click)="openHistory(row.student)">
+                {{ 'payments.table.history' | translate }}
+              </button>
+              <button type="button" class="admin-page__btn" (click)="openEdit(row.student)">
+                {{ 'common.edit' | translate }}
+              </button>
+              <button
+                type="button"
+                class="admin-page__btn payments-table__remove"
+                [disabled]="submitting()"
+                (click)="requestRemove(row.student)"
+              >
+                {{ 'payments.table.remove' | translate }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          @if (loading()) {
+            @for (s of skeletonRows; track s) {
+              <tr class="payments-table__skeleton-row">
+                <td><app-skeleton width="55%" /></td>
+                <td><app-skeleton width="64px" height="18px" /></td>
+                <td><app-skeleton width="45%" /></td>
+                <td><app-skeleton width="45%" /></td>
+                <td><app-skeleton width="70%" /></td>
+                <td><app-skeleton width="60%" /></td>
+                <td class="payments-table__actions"><app-skeleton width="84px" height="30px" /></td>
+              </tr>
+            }
+          } @else {
+            <tr>
+              <td colspan="7">
+                <div class="admin-page__empty">{{ 'payments.table.empty' | translate }}</div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Add student modal -->
+@if (addOpen()) {
+  <div class="modal-backdrop" role="presentation" tabindex="-1" (click)="onAddBackdrop($event)" (keydown.escape)="closeAdd()">
+    <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="add-student-title">
+      <header class="modal__header">
+        <h2 id="add-student-title" class="modal__title">{{ 'payments.modal.addStudentTitle' | translate }}</h2>
+        <button type="button" class="modal__close" (click)="closeAdd()" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="payments-form__grid">
+          <label class="payments-form__field">
+            <span class="payments-form__label">{{ 'payments.modal.firstName' | translate }}</span>
+            <input
+              class="admin-page__search"
+              type="text"
+              [ngModel]="newStudentFirstName()"
+              (ngModelChange)="newStudentFirstName.set($event)"
+              (keydown.enter)="confirmAdd()"
+            />
+          </label>
+          <label class="payments-form__field">
+            <span class="payments-form__label">{{ 'payments.modal.lastName' | translate }}</span>
+            <input
+              class="admin-page__search"
+              type="text"
+              [ngModel]="newStudentLastName()"
+              (ngModelChange)="newStudentLastName.set($event)"
+              (keydown.enter)="confirmAdd()"
+            />
+          </label>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="admin-page__btn" (click)="closeAdd()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button
+            type="button"
+            class="admin-page__btn admin-page__btn--primary"
+            [disabled]="submitting() || !composedStudentName()"
+            (click)="confirmAdd()"
+          >
+            {{ submitting() ? ('payments.modal.adding' | translate) : ('payments.toolbar.addStudent' | translate) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Edit student modal -->
+@if (editStudent(); as student) {
+  <div class="modal-backdrop" role="presentation" tabindex="-1" (click)="onEditBackdrop($event)" (keydown.escape)="closeEdit()">
+    <div class="modal modal--small" role="dialog" aria-modal="true" aria-labelledby="edit-student-title">
+      <header class="modal__header">
+        <div>
+          <h2 id="edit-student-title" class="modal__title">{{ 'payments.modal.editStudentTitle' | translate }}</h2>
+          <p class="modal__subtitle">
+            {{ 'payments.modal.addedOn' | translate }} {{ formatDate(student.createdAt) }}
+          </p>
+        </div>
+        <button type="button" class="modal__close" (click)="closeEdit()" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="payments-form__grid">
+          <label class="payments-form__field">
+            <span class="payments-form__label">{{ 'payments.modal.firstName' | translate }}</span>
+            <input
+              class="admin-page__search"
+              type="text"
+              [ngModel]="editFirstName()"
+              (ngModelChange)="editFirstName.set($event)"
+              (keydown.enter)="saveEdit()"
+            />
+          </label>
+          <label class="payments-form__field">
+            <span class="payments-form__label">{{ 'payments.modal.lastName' | translate }}</span>
+            <input
+              class="admin-page__search"
+              type="text"
+              [ngModel]="editLastName()"
+              (ngModelChange)="editLastName.set($event)"
+              (keydown.enter)="saveEdit()"
+            />
+          </label>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="admin-page__btn" (click)="closeEdit()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button
+            type="button"
+            class="admin-page__btn admin-page__btn--primary"
+            [disabled]="submitting() || !composedEditName()"
+            (click)="saveEdit()"
+          >
+            {{ submitting() ? ('payments.modal.saving' | translate) : ('common.save' | translate) }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Student history drawer -->
+@if (historyStudent(); as student) {
+  <div class="modal-backdrop" role="presentation" tabindex="-1" (click)="onHistoryBackdrop($event)" (keydown.escape)="closeHistory()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <header class="modal__header">
+        <div>
+          <h2 id="history-title" class="modal__title">{{ student.name }}</h2>
+          <p class="modal__subtitle">{{ 'payments.modal.historySubtitle' | translate }}</p>
+        </div>
+        <button type="button" class="modal__close" (click)="closeHistory()" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="modal__body">
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'payments.modal.month' | translate }}</th>
+                <th scope="col">{{ 'payments.modal.status' | translate }}</th>
+                <th scope="col">{{ 'payments.modal.amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of historyView()?.periods ?? []; track trackByPeriod($index, p)) {
+                <tr>
+                  <th scope="row" class="history-table__month">{{ formatMonth(p.period) }}</th>
+                  <td class="history-table__status">
+                    <span class="admin-page__pill" [class]="statusPillModifier(p.status)">{{ p.status }}</span>
+                  </td>
+                  <td class="history-table__amount">
+                    {{ p.status === 'paid' ? formatMoney(p.amountCents) : '-' }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3">
+                    <div class="admin-page__empty">{{ 'payments.modal.noHistory' | translate }}</div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+@if (markPaidConfirm(); as data) {
+  <app-confirm-dialog
+    [data]="data"
+    (confirmed)="confirmMarkPaid()"
+    (cancelled)="pendingMarkPaid.set(null)"
+  />
+}
+
+@if (removeConfirm(); as data) {
+  <app-confirm-dialog
+    [data]="data"
+    (confirmed)="confirmRemove()"
+    (cancelled)="pendingRemove.set(null)"
+  />
+}

@@ -1,0 +1,71 @@
+<section class="tab-styleguide">
+  <h2 class="text-headline-large">Tabs</h2>
+  <div class="tab-styleguide__subsection">
+    <h3 class="text-headline-small">Interactive - click to switch active tab</h3>
+    <div class="tab-styleguide__demo">
+      <app-tab
+        label="Tab 1"
+        [active]="activeTab() === 'tab1'"
+        (click)="setActive('tab1')"
+      />
+      <app-tab
+        label="Tab 2"
+        [active]="activeTab() === 'tab2'"
+        (click)="setActive('tab2')"
+      />
+      <app-tab
+        label="Tab 3"
+        [active]="activeTab() === 'tab3'"
+        (click)="setActive('tab3')"
+      />
+    </div>
+    <pre class="tab-styleguide__code"><code [innerText]="interactiveCode"></code></pre>
+  </div>
+
+  <!-- Accent variant -->
+  <div class="tab-styleguide__subsection">
+    <h3 class="text-headline-small">Accent variant - text + underline turn yellow when active</h3>
+    <div class="tab-styleguide__demo">
+      <app-tab
+        variant="secondary"
+        label="Text 1"
+        [active]="activeTabText() === 'text1'"
+        (click)="setActiveText('text1')"
+      />
+      <app-tab
+        variant="secondary"
+        label="Text 2"
+        [active]="activeTabText() === 'text2'"
+        (click)="setActiveText('text2')"
+      />
+      <app-tab
+        variant="secondary"
+        label="Text 3"
+        [active]="activeTabText() === 'text3'"
+        (click)="setActiveText('text3')"
+      />
+    </div>
+    <pre class="tab-styleguide__code"><code [innerText]="interactiveCodeAccent"></code></pre>
+  </div>
+ <div class="tab-styleguide__subsection">
+    <h3 class="text-headline-small">Interactive - click to switch active Icon</h3>
+    <div class="tab-styleguide__demo">
+      <app-tab
+        icon="settings"
+        [active]="activeTabIcon() === 'setting1'"
+        (click)="setActiveIcon('setting1')"
+      />
+      <app-tab
+        icon="settings"
+        [active]="activeTabIcon() === 'setting2'"
+        (click)="setActiveIcon('setting2')"
+      />
+      <app-tab
+        icon="settings"
+        [active]="activeTabIcon() === 'setting3'"
+        (click)="setActiveIcon('setting3')"
+      />
+    </div>
+    <pre class="tab-styleguide__code"><code [innerText]="interactiveCodeIcon"></code></pre>
+  </div>
+</section>

@@ -1,0 +1,47 @@
+.checkbox-styleguide {
+  &__subsection {
+    margin-bottom: 40px;
+
+    h3 {
+      margin: 0 0 16px;
+      color: var(--color-text);
+      font-size: 1rem;
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__demo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    align-items: flex-start;
+    margin-bottom: 12px;
+
+    &--secondary {
+      background: var(--color-surface-3);
+    }
+  }
+
+  &__code {
+    margin: 0 0 24px;
+    padding: 16px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+
+    code {
+      font-family: 'Courier New', monospace;
+      color: var(--color-text);
+      display: block;
+      white-space: pre;
+    }
+  }
+}

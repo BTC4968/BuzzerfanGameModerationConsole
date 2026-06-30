@@ -1,0 +1,45 @@
+<article class="guide">
+  <header class="guide__header">
+    <div class="guide__title">
+      <h3>{{ 'publishing.guide.howToConnect' | translate }} {{ label() }}</h3>
+      <span class="guide__mode" [class.guide__mode--demo]="mode() === 'DEMO'" [class.guide__mode--pending]="mode() === 'PENDING'">
+        {{ mode() === 'REAL' ? ('publishing.mode.real' | translate) : mode() === 'DEMO' ? ('publishing.mode.demo' | translate) : ('publishing.mode.pendingReview' | translate) }}
+      </span>
+    </div>
+    <button type="button" class="guide__close" (click)="onClose()" [attr.aria-label]="'publishing.guide.closeGuide' | translate">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </header>
+
+  <p class="guide__intro">{{ content().intro }}</p>
+
+  <section class="guide__section">
+    <h4>{{ 'publishing.guide.whatYouNeed' | translate }}</h4>
+    <ul class="guide__list">
+      @for (req of content().requirements; track req) {
+        <li>{{ req }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="guide__section">
+    <h4>{{ 'publishing.guide.steps' | translate }}</h4>
+    <ol class="guide__steps">
+      @for (step of content().steps; track step.title) {
+        <li>
+          <span class="guide__step-title">{{ step.title }}</span>
+          <span class="guide__step-body">{{ step.body }}</span>
+          @if (step.link) {
+            <a class="guide__step-link" [href]="step.link.href" target="_blank" rel="noopener noreferrer">
+              {{ step.link.label }}
+            </a>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+
+  @if (content().note) {
+    <p class="guide__note">{{ content().note }}</p>
+  }
+</article>

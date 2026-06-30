@@ -1,0 +1,41 @@
+@if (hasSelection()) {
+  <div class="file-picker file-picker--filled">
+    <img
+      class="file-picker__preview"
+      [src]="selected()!.previewUrl"
+      [alt]="selected()!.file.name"
+    />
+    <div class="file-picker__meta">
+      <span class="file-picker__name">{{ selected()!.file.name }}</span>
+      <button type="button" class="file-picker__clear" (click)="onClear()">
+        {{ 'common.remove' | translate }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <label
+    class="file-picker file-picker--empty"
+    [class.file-picker--dragging]="isDragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      type="file"
+      class="file-picker__input"
+      [accept]="accept()"
+      (change)="onFileInputChange($event)"
+    />
+    <span class="file-picker__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+      </svg>
+    </span>
+    <span class="file-picker__title">{{ 'publishing.filePicker.drop' | translate }}</span>
+    <span class="file-picker__hint">{{ 'publishing.filePicker.hint' | translate }} {{ maxSizeLabel() }}</span>
+  </label>
+}
+
+@if (error() !== null) {
+  <p class="file-picker__error" role="alert">{{ error() }}</p>
+}

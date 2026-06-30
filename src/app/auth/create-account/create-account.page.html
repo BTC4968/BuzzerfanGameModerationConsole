@@ -1,0 +1,97 @@
+<main class="create-account-page">
+  <section class="create-account-page__hero" aria-label="Account creation summary">
+    <p class="create-account-page__eyebrow">Buzzer Admin Console</p>
+    <h1 class="create-account-page__title">Create a new account</h1>
+    <p class="create-account-page__copy">
+      Use this form to capture the details needed for a new console account. Validation is
+      handled inline on each field.
+    </p>
+  </section>
+
+  <section class="create-account-page__panel" aria-label="Create account form">
+    <header class="create-account-page__panel-header">
+      <h2>Create account</h2>
+      <p>Fill in the fields below and continue to login.</p>
+    </header>
+
+
+    @if (errorMessage()) {
+      <div class="create-account-page__error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <form class="create-account-page__form" [formGroup]="form" (ngSubmit)="submit()">
+      <label class="create-account-page__field">
+        <span>Full name</span>
+        <input
+          type="text"
+          formControlName="displayName"
+          autocomplete="name"
+          placeholder="Jordan Carter"
+          [attr.aria-invalid]="showFieldError('displayName')"
+          [attr.aria-describedby]="describedBy('displayName')"
+        />
+        @if (showFieldError('displayName')) {
+          <small id="displayName-error">Full name is required and must be at least 2 characters.</small>
+        }
+      </label>
+
+      <label class="create-account-page__field">
+        <span>Email</span>
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="jordan@buzzer.dev"
+          [attr.aria-invalid]="showFieldError('email')"
+          [attr.aria-describedby]="describedBy('email')"
+        />
+        @if (showFieldError('email')) {
+          <small id="email-error">Email is required and must be valid.</small>
+        }
+      </label>
+
+      <label class="create-account-page__field">
+        <span>Password</span>
+        <input
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          placeholder="Create a password"
+          [attr.aria-invalid]="showFieldError('password')"
+          [attr.aria-describedby]="describedBy('password')"
+        />
+        @if (showFieldError('password')) {
+          <small id="password-error">Password must be at least 8 characters.</small>
+        }
+      </label>
+
+      <label class="create-account-page__field">
+        <span>Confirm password</span>
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repeat the password"
+          [attr.aria-invalid]="showFieldError('confirmPassword') || showPasswordMismatch()"
+          [attr.aria-describedby]="describedBy('confirmPassword')"
+        />
+        @if (showFieldError('confirmPassword')) {
+          <small id="confirmPassword-error">Confirm your password.</small>
+        }
+        @if (showPasswordMismatch()) {
+          <small id="confirmPassword-mismatch">Passwords do not match.</small>
+        }
+      </label>
+
+      <button type="submit" class="create-account-page__submit" [disabled]="!canSubmit()">
+        {{ isSubmitting() ? 'Creating account...' : 'Create account' }}
+      </button>
+    </form>
+
+    <footer class="create-account-page__footer">
+      <span>Already have an account?</span>
+      <a routerLink="/login">Back to login</a>
+    </footer>
+  </section>
+</main>

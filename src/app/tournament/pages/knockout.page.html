@@ -1,0 +1,84 @@
+<section class="tournament-page">
+  <div class="tournament-page__kpis">
+    <app-kpi-tile label="Matches" [value]="matches().length" />
+    <app-kpi-tile label="Rounds" [value]="rounds()" />
+    <app-kpi-tile label="Finals" [value]="1" />
+    <article class="tournament-page__kpi tournament-page__kpi--champion">
+      <span class="tournament-page__kpi-value">{{ topWinner() }}</span>
+      <span class="tournament-page__kpi-label">Champion</span>
+    </article>
+  </div>
+
+  @if (isLoading()) {
+    <div class="tournament-page__empty">Loading bracket...</div>
+  } @else if (!hasMatches()) {
+    <div class="tournament-page__empty">No knockout matches yet.</div>
+  } @else {
+    <div class="tournament-page__bracket" aria-label="Knockout bracket">
+      @for (round of groupedRounds(); track round.round) {
+        <section class="tournament-page__round-card">
+          <header class="tournament-page__round-header">
+            <div>
+              <h2 class="tournament-page__section-title">{{ tournament.roundLabelMap[round.round] }}</h2>
+              <p class="tournament-page__section-subtitle">
+                @if (round.round === 'quarter_final') {
+                  First elimination round
+                } @else if (round.round === 'semi_final') {
+                  Winners move on to the final
+                } @else if (round.round === 'third_place') {
+                  Third place playoff
+                } @else if (round.round === 'bye') {
+                  Automatic advance
+                } @else {
+                  The title decider
+                }
+              </p>
+            </div>
+          </header>
+
+          <div class="tournament-page__round-matches">
+            @for (match of round.matches; track match.label) {
+              <article class="tournament-page__match-card">
+                <div class="tournament-page__match-head">
+                  <span class="tournament-page__match-round">{{ tournament.roundLabelMap[match.round] }}</span>
+                </div>
+
+                <div class="tournament-page__match-teams">
+                  <div class="tournament-page__match-team">
+                    <span class="tournament-page__match-name">{{ tournament.resolveClubName(match.homeClubId) }}</span>
+                  </div>
+                  <div class="tournament-page__match-score">
+                    @if (!match.homeClubId && !match.awayClubId) {
+                      {{ 'tournament.knockout.tbd' | translate }}
+                    } @else if (!match.homeClubId || !match.awayClubId) {
+                      {{ 'tournament.knockout.vs' | translate }}
+                    } @else if (match.homeScore === null || match.awayScore === null) {
+                      {{ 'tournament.knockout.vs' | translate }}
+                    } @else {
+                      {{ match.homeScore }} - {{ match.awayScore }}
+                    }
+                  </div>
+                  <div class="tournament-page__match-team tournament-page__match-team--away">
+                    <span class="tournament-page__match-name">
+                      {{ tournament.resolveClubName(match.awayClubId) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="tournament-page__match-footer">
+                  <span class="tournament-page__match-winner">
+                    @if (match.winnerClubId) {
+                      {{ 'tournament.knockout.winnerPrefix' | translate }}: {{ tournament.resolveClubName(match.winnerClubId) }}
+                    } @else {
+                      {{ 'tournament.knockout.winnerPrefix' | translate }}: {{ 'tournament.knockout.tbd' | translate }}
+                    }
+                  </span>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</section>

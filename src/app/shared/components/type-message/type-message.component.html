@@ -1,0 +1,58 @@
+<div class="message-container">
+  <!-- Labels Column -->
+  @if (userName()) {
+  <div class="message-container__userbox">
+    <div class="message-container__labels">
+      <div class="message-container__label">{{ userName() }}</div>
+      <div class="message-container__label message-container__label--secondary">Message</div>
+    </div>
+    <button type="button" class="message-container__close" [attr.aria-label]="ariaLabel()">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        close
+      </span>
+    </button>
+  </div>
+
+  }
+
+  <!-- Message Composer Row -->
+  <div class="message-container__composer-row">
+    <!-- Message Composer -->
+    <div class="message-container__composer">
+      <!-- Left Action Buttons -->
+      <div class="message-container__left-actions">
+        <button type="button" class="message-container__action-btn"
+          aria-label="Add or attach" (click)="onAddAttach()" title="Add attachment">
+          <span class="material-symbols-outlined">add</span>
+        </button>
+        <button type="button" class="message-container__action-btn"
+          aria-label="Upload file" (click)="onUploadFile()" title="Upload file">
+          <span class="material-symbols-outlined">sticky_note_2</span>
+        </button>
+      </div>
+
+      <!-- Message Input Wrapper with Emoji Button -->
+      <div class="message-container__input-wrapper">
+        <!-- Message Input -->
+        <input type="text" class="message-container__input" placeholder="Write message" [value]="messageText()"
+          (input)="messageText.set($event.target.value)" aria-label="Message input" />
+
+        <!-- Emoji Button (Inside Input Wrapper) -->
+        <button type="button" class="message-container__action-btn" aria-label="Emoji picker" (click)="onEmojiPicker()"
+          title="Add emoji">
+          <span class="material-symbols-outlined">mood</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Voice/Send Button (Outside Composer) -->
+    <button type="button" class="message-container__action-btn message-container__action-btn--voice"
+      [class.message-container__action-btn--send]="hasMessage()"
+      [attr.aria-label]="hasMessage() ? 'Send message' : 'Voice message'"
+      [title]="hasMessage() ? 'Send message' : 'Send voice message'">
+      <span class="material-symbols-outlined">
+        {{ hasMessage() ? iconMap['filled'] : iconMap['empty'] }}
+      </span>
+    </button>
+  </div>
+</div>

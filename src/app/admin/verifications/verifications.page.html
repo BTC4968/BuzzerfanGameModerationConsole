@@ -1,0 +1,64 @@
+<section class="admin-page verifications-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Verifications</h1>
+      <p class="admin-page__subtitle">Pending identity, age, creator and club verification requests.</p>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input class="admin-page__search" type="search" placeholder="Search handle, kind or document" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    <div class="admin-page__chips">
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'PENDING'" (click)="setStatus('PENDING')">Pending</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'APPROVED'" (click)="setStatus('APPROVED')">Approved</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'REJECTED'" (click)="setStatus('REJECTED')">Rejected</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'ALL'" (click)="setStatus('ALL')">All</button>
+    </div>
+  </div>
+
+  <table class="verifications-page__table">
+    <colgroup>
+      <col />
+      <col />
+      <col />
+      <col />
+      <col class="verifications-page__status-col" />
+      <col class="verifications-page__actions-col" />
+    </colgroup>
+    <thead>
+      <tr class="verifications-page__row verifications-page__row--head">
+        <th scope="col">Handle</th>
+        <th scope="col">Kind</th>
+        <th scope="col">Document</th>
+        <th scope="col">Submitted</th>
+        <th scope="col">Status</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of filtered(); track trackById($index, row)) {
+        <tr class="verifications-page__row">
+          <td class="verifications-page__handle">{{ row.handle }}</td>
+          <td>{{ kindLabel(row.kind) }}</td>
+          <td class="verifications-page__doc">{{ row.document }}</td>
+          <td class="verifications-page__date">{{ formatDate(row.submittedAt) }}</td>
+          <td class="verifications-page__status">
+            <span class="admin-page__pill" [class]="statusPillModifier(row.status)">{{ row.status }}</span>
+          </td>
+          <td class="verifications-page__actions">
+            @if (row.status === 'PENDING') {
+              <button type="button" class="verifications-page__action-btn verifications-page__action-btn--approve" (click)="approve(row.id)">Approve</button>
+              <button type="button" class="verifications-page__action-btn verifications-page__action-btn--reject" (click)="reject(row.id)">Reject</button>
+            } @else {
+              <span class="verifications-page__closed">Closed</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="verifications-page__empty" colspan="6">No verifications match the current filter.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

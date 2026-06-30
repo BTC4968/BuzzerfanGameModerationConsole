@@ -1,0 +1,57 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Videos</h1>
+      <p class="admin-page__subtitle">Recent uploads. Pending-review items are held until a moderator approves or removes them.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Total</span><span class="admin-page__metric-value">{{ counts().total }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Published</span><span class="admin-page__metric-value">{{ counts().published }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Pending</span><span class="admin-page__metric-value">{{ counts().pending }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Taken down</span><span class="admin-page__metric-value">{{ counts().down }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input class="admin-page__search" type="search" placeholder="Search by title or uploader" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    <div class="admin-page__chips">
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'ALL'" (click)="setStatus('ALL')">All</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'PUBLISHED'" (click)="setStatus('PUBLISHED')">Published</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'PENDING_REVIEW'" (click)="setStatus('PENDING_REVIEW')">Pending</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="statusFilter() === 'TAKEN_DOWN'" (click)="setStatus('TAKEN_DOWN')">Taken down</button>
+    </div>
+  </div>
+
+  <div class="videos__grid">
+    @for (row of filtered(); track trackById($index, row)) {
+      <article class="videos__card">
+        <div class="videos__thumb">
+          <span class="videos__duration">{{ formatDuration(row.durationSec) }}</span>
+        </div>
+        <div class="videos__body">
+          <h3 class="videos__title">{{ row.title }}</h3>
+          <div class="videos__meta">
+            <span class="admin-page__cell-muted">{{ row.uploader }}</span>
+            <span class="admin-page__cell-muted">{{ formatViews(row.views) }} views</span>
+            <span class="admin-page__cell-muted">{{ formatDate(row.uploadedAt) }}</span>
+          </div>
+          <div class="videos__footer">
+            <span class="admin-page__pill" [class]="statusPillModifier(row.status)">{{ statusLabel(row.status) }}</span>
+            <span class="videos__actions">
+              @if (row.status === 'PENDING_REVIEW') {
+                <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="approve(row.id)">Approve</button>
+                <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="takeDown(row.id)">Take down</button>
+              } @else if (row.status === 'PUBLISHED') {
+                <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="takeDown(row.id)">Take down</button>
+              } @else {
+                <button type="button" class="admin-page__btn" (click)="approve(row.id)">Restore</button>
+              }
+            </span>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <div class="admin-page__empty">No videos match the current filter.</div>
+    }
+  </div>
+</section>

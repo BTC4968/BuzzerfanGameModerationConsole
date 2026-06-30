@@ -1,0 +1,22 @@
+<section class="tag-styleguide">
+  <h2 class="text-headline-large">Tags</h2>
+
+  <div class="tag-styleguide__subsection">
+    <h3 class="text-headline-small"> click to toggle</h3>
+    <div class="tag-styleguide__demo">
+     <app-tag label="Tag" icon="favorite"
+        [selected]="selectedTag() === 'tag1'"
+        (click)="toggleTag('tag1')" />
+    </div>
+    <pre class="tag-styleguide__code"><code [innerText]="interactiveCode"></code></pre>
+  </div>
+  <div class="tag-styleguide__subsection">
+    <h3 class="text-headline-small">Small Interactive - click to toggle</h3>
+    <div class="tag-styleguide__demo">
+      <app-tag label="Name" size="small" variant="filled"
+        [selected]="selectedSmallTag() === 'tag1'"
+        (click)="toggleSmallTag('tag1')" />
+    </div>
+    <pre class="tag-styleguide__code"><code [innerText]="smallInteractiveCode"></code></pre>
+  </div>
+</section>

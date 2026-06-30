@@ -1,0 +1,20 @@
+<section class="tournament-shell">
+  <header class="tournament-shell__header">
+    <div>
+      <h1 class="tournament-shell__title">{{ 'tournament.title' | translate }}</h1>
+      <p class="tournament-shell__subtitle">{{ 'tournament.subtitle' | translate }}</p>
+    </div>
+    <nav class="tournament-shell__tabs" aria-label="Tournament views">
+      @for (tab of tabs; track tab.path) {
+        <a class="tournament-shell__tab" [routerLink]="tab.path" routerLinkActive="tournament-shell__tab--active">
+          <span class="material-symbols-outlined tournament-shell__tab-icon" aria-hidden="true">
+            {{ tab.icon }}
+          </span>
+          <span>{{ tab.label | translate }}</span>
+        </a>
+      }
+    </nav>
+  </header>
+
+  <router-outlet />
+</section>

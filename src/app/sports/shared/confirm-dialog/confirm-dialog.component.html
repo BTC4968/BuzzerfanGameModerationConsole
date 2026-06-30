@@ -1,0 +1,36 @@
+<div
+  class="confirm-backdrop"
+  role="presentation"
+  tabindex="-1"
+  (click)="onBackdropClick($event)"
+>
+  <div class="confirm" role="alertdialog" aria-modal="true" [attr.aria-label]="data().title">
+    <header class="confirm__header">
+      <h2 class="confirm__title">{{ data().title }}</h2>
+    </header>
+    <p class="confirm__body">{{ data().body }}</p>
+    <footer class="confirm__footer" 
+            [style.flex-direction]="data().swapButtons ? 'row-reverse' : 'row'"
+            [style.justify-content]="data().swapButtons ? 'flex-start' : 'flex-end'">
+      <button 
+        type="button" 
+        class="confirm__btn" 
+        [class.confirm__btn--ghost]="!(data().cancelPrimary ?? false)"
+        [class.confirm__btn--primary]="data().cancelPrimary ?? false"
+        (click)="cancelled.emit()"
+      >
+        {{ data().cancelLabel ?? ('common.cancel' | translate) }}
+      </button>
+      <button
+        type="button"
+        class="confirm__btn"
+        [class.confirm__btn--danger]="data().danger ?? true"
+        [class.confirm__btn--primary]="!(data().danger ?? true) && !(data().confirmGhost ?? false)"
+        [class.confirm__btn--ghost]="data().confirmGhost ?? false"
+        (click)="confirmed.emit()"
+      >
+        {{ data().confirmLabel ?? ('common.delete' | translate) }}
+      </button>
+    </footer>
+  </div>
+</div>

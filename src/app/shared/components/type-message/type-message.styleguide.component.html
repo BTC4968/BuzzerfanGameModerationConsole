@@ -1,0 +1,32 @@
+<section class="message-styleguide">
+  <h2 class="text-headline-large">Type Message Composer</h2>
+
+  <!-- Empty State -->
+  <div class="message-styleguide__subsection">
+    <div class="message-styleguide__demo">
+      <app-type-message
+        [userName]="''"
+        [(messageText)]="messageText1"
+        (addAttachClick)="onAddAttach()"
+        (uploadFileClick)="onUploadFile()"
+        (emojiClick)="onEmojiClick()"
+      />
+    </div>
+    <pre class="message-styleguide__code"><code [innerText]="emptyUserCode"></code></pre>
+  </div>
+
+  <!-- With User Name -->
+  <div class="message-styleguide__subsection">
+    <h3 class="text-headline-small">With User Name</h3>
+    <div class="message-styleguide__demo">
+      <app-type-message
+        [userName]="'James Bond'"
+        [(messageText)]="messageText1"
+        (addAttachClick)="onAddAttach()"
+        (uploadFileClick)="onUploadFile()"
+        (emojiClick)="onEmojiClick()"
+      />
+    </div>
+    <pre class="message-styleguide__code"><code [innerText]="withUserCode"></code></pre>
+  </div>
+</section>

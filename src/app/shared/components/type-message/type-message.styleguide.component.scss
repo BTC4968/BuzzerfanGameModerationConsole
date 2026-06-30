@@ -1,0 +1,136 @@
+.message-styleguide {
+  &__subsection {
+    margin-bottom: 40px;
+
+    h3 {
+      margin: 0 0 16px;
+      color: var(--color-text);
+      font: var(--font-headline-small);
+    }
+  }
+
+  &__demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border);
+    border-radius: var(--button-default-border-radius);
+    margin-bottom: 12px;
+  }
+
+  &__code {
+    margin: 0 0 24px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--color-border);
+    border-radius: var(--button-default-border-radius);
+    overflow-x: auto;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+
+    code {
+      font-family: 'Courier New', monospace;
+      color: var(--color-text);
+      display: block;
+      white-space: pre;
+    }
+  }
+
+  &__debug {
+    margin: 12px 0 0;
+    padding: 12px;
+    background: rgba(255, 180, 20, 0.1);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 4px;
+    font: var(--font-label-small);
+    color: var(--color-text-muted);
+
+    strong {
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+  }
+
+  &__info {
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border);
+    border-radius: var(--button-default-border-radius);
+    margin-bottom: 24px;
+
+    h3 {
+      margin: 0 0 16px;
+      color: var(--color-text);
+      font: var(--font-headline-small);
+    }
+  }
+
+  &__info-list {
+    margin: 0;
+    padding-left: 20px;
+    list-style: disc;
+    color: var(--color-text-muted);
+    font: var(--font-body-small);
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.6;
+
+      strong {
+        color: var(--color-text);
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  &__button-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--color-border);
+    border-radius: var(--button-default-border-radius);
+    text-align: center;
+
+    p {
+      margin: 0;
+      font: var(--font-label-small);
+      color: var(--color-text-muted);
+
+      strong {
+        color: var(--color-text);
+        display: block;
+        margin-bottom: 4px;
+      }
+    }
+  }
+
+  &__button-icon {
+    font-size: 28px;
+    color: var(--color-accent);
+  }
+}
+
+// Helper text styles to ensure consistency with other styleguides
+.text-headline-large {
+  margin: 0 0 32px;
+  color: var(--color-text);
+  font: var(--font-headline-large);
+}
+
+.text-headline-small {
+  margin: 0 0 16px;
+  color: var(--color-text);
+  font: var(--font-headline-small);
+}

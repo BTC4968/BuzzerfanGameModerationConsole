@@ -1,0 +1,24 @@
+.reporting {
+  &__row {
+    grid-template-columns:
+      120px
+      minmax(120px, 1fr)
+      minmax(220px, 2fr)
+      minmax(120px, 1fr)
+      minmax(150px, 1fr)
+      110px
+      minmax(180px, auto);
+  }
+
+  &__excerpt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}

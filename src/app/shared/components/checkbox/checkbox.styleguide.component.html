@@ -1,0 +1,17 @@
+<section class="checkbox-styleguide">
+  <h2 class="text-headline-large">Checkbox</h2>
+
+  <div class="checkbox-styleguide__subsection">
+    <h3 class="text-headline-small">Interactive - click to toggle</h3>
+    <div class="checkbox-styleguide__demo">
+      <app-checkbox
+        [(checked)]="checkedA"
+      />
+      <app-checkbox
+        [disabled]="true"
+        [(checked)]="checkedB"
+      />
+    </div>
+    <pre class="checkbox-styleguide__code"><code [innerText]="interactiveCode"></code></pre>
+  </div>
+</section>

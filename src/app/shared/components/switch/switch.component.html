@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="switch"
+  [class.switch--on]="checked()"
+  [class.switch--disabled]="disabled()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? label()"
+  (click)="toggle()"
+>
+  <span class="switch__track">
+    <span class="switch__thumb"></span>
+  </span>
+
+  @if (label()) {
+    <span class="switch__label">{{ label() }}</span>
+  }
+</button>

@@ -1,0 +1,65 @@
+<section class="entity-header">
+  <div class="entity-header__main">
+    <div class="entity-header__icon">
+      @if (data().badge) {
+        <span class="entity-header__badge" [style.background-image]="'url(' + data().badge + ')'"></span>
+      } @else if (data().emoji) {
+        <span class="entity-header__emoji">{{ data().emoji }}</span>
+      } @else {
+        <span class="entity-header__emoji entity-header__emoji--fallback">{{ data().title.charAt(0) }}</span>
+      }
+    </div>
+    <div class="entity-header__text">
+      <h2 class="entity-header__title">{{ data().title }}</h2>
+    </div>
+    <div class="entity-header__actions">
+      <button
+        type="button"
+        class="entity-header__action entity-header__action--edit"
+        (click)="edit.emit()"
+        [attr.aria-label]="'common.edit' | translate"
+        [attr.title]="'common.edit' | translate"
+      >
+        <app-sports-icon name="edit" />
+      </button>
+      <button
+        type="button"
+        class="entity-header__action entity-header__action--onboard"
+        [class.entity-header__action--on]="data().onboarded"
+        (click)="toggleOnboarded.emit()"
+        [title]="data().onboarded ? ('sports.markPending' | translate) : ('sports.markOnboarded' | translate)"
+      >
+        <app-onboarded-badge [onboarded]="data().onboarded" />
+        <span class="entity-header__action-label">
+          {{ data().onboarded ? ('sports.onboarded' | translate) : ('sports.pending' | translate) }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="entity-header__meta">
+    <div class="entity-header__meta-item">
+      <span class="entity-header__meta-label">{{ 'sports.meta.created' | translate }}</span>
+      <span class="entity-header__meta-value">{{ formatDate(data().createdAt) }}</span>
+    </div>
+    <div class="entity-header__meta-item">
+      <span class="entity-header__meta-label">{{ 'sports.meta.updated' | translate }}</span>
+      <span class="entity-header__meta-value">{{ formatDate(data().updatedAt) }}</span>
+    </div>
+    @if (data().onboardedAt) {
+      <div class="entity-header__meta-item">
+        <span class="entity-header__meta-label">{{ 'sports.onboarded' | translate }}</span>
+        <span class="entity-header__meta-value">{{ formatDate(data().onboardedAt) }}</span>
+      </div>
+    }
+    @if (data().accentColor) {
+      <div class="entity-header__meta-item">
+        <span class="entity-header__meta-label">{{ 'sports.meta.color' | translate }}</span>
+        <span class="entity-header__meta-value entity-header__meta-value--swatch">
+          <span class="entity-header__swatch" [style.background]="data().accentColor"></span>
+          {{ data().accentColor }}
+        </span>
+      </div>
+    }
+  </div>
+</section>

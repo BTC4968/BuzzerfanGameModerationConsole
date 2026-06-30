@@ -1,0 +1,360 @@
+<section class="tournament-page">
+  <div class="tournament-page__kpis">
+    <app-kpi-tile [label]="'tournament.entry.events' | translate" [value]="eventCount()" />
+    <app-kpi-tile [label]="'tournament.entry.goals' | translate" [value]="goalCount()" />
+    <app-kpi-tile [label]="'tournament.entry.cards' | translate" [value]="cardCount()" />
+    <app-kpi-tile [label]="'tournament.entry.saves' | translate" [value]="saveCount()" />
+  </div>
+
+  <form class="tournament-page__form" [formGroup]="matchForm" (ngSubmit)="saveResult()" novalidate>
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.entry.scoreTitle' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.entry.scoreCopy' | translate }}</p>
+        </div>
+        <span class="tournament-page__section-meta">{{ scoreLine() }}</span>
+      </div>
+
+      <div class="tournament-page__panel">
+        <div class="tournament-page__score-grid">
+          <div class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.entry.homeTeam' | translate }}</span>
+            <app-dropdown
+              [options]="clubOptions()"
+              [selectedValue]="matchForm.controls.homeClubId.value"
+              (selectedValueChange)="matchForm.controls.homeClubId.setValue($event)"
+              [disabled]="!isAdmin()"
+              [placeholder]="'tournament.entry.selectClub' | translate"
+            />
+          </div>
+
+          <div class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.entry.awayTeam' | translate }}</span>
+            <app-dropdown
+              [options]="clubOptions()"
+              [selectedValue]="matchForm.controls.awayClubId.value"
+              (selectedValueChange)="matchForm.controls.awayClubId.setValue($event)"
+              [disabled]="!isAdmin()"
+              [placeholder]="'tournament.entry.selectClub' | translate"
+            />
+          </div>
+
+          <label class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.entry.homeScore' | translate }}</span>
+            <input
+              type="number"
+              min="0"
+              class="tournament-page__input"
+              formControlName="homeScore"
+              [disabled]="!isAdmin()"
+            />
+            @if (scoreError('homeScore')) {
+              <small class="tournament-page__error" role="alert">{{ scoreError('homeScore') }}</small>
+            }
+          </label>
+
+          <label class="tournament-page__field">
+            <span class="tournament-page__label">{{ 'tournament.entry.awayScore' | translate }}</span>
+            <input
+              type="number"
+              min="0"
+              class="tournament-page__input"
+              formControlName="awayScore"
+              [disabled]="!isAdmin()"
+            />
+            @if (scoreError('awayScore')) {
+              <small class="tournament-page__error" role="alert">{{ scoreError('awayScore') }}</small>
+            }
+          </label>
+        </div>
+
+        @if (matchForm.errors?.['sameTeams'] && (matchForm.dirty || matchForm.touched)) {
+          <p class="tournament-page__error" role="alert">{{ 'tournament.entry.sameTeamsError' | translate }}</p>
+        }
+
+        @if (matchForm.errors?.['missingMatch'] && (matchForm.dirty || matchForm.touched)) {
+          <p class="tournament-page__error" role="alert">{{ 'tournament.entry.missingMatchError' | translate }}</p>
+        }
+      </div>
+    </section>
+
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.entry.goals' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.entry.goalsCopy' | translate }}</p>
+        </div>
+        <button type="button" class="tournament-page__chip" (click)="addGoal()" [disabled]="!isAdmin()">
+          {{ 'tournament.entry.addGoal' | translate }}
+        </button>
+      </div>
+
+      <p class="tournament-page__field-hint">
+        {{ 'tournament.entry.playerLookupBlocked' | translate }}
+      </p>
+
+      <div class="tournament-page__table">
+        <div class="tournament-page__row tournament-page__row--head tournament-page__row--goal">
+          <span>{{ 'tournament.entry.minute' | translate }}</span>
+          <span>{{ 'tournament.entry.scorer' | translate }}</span>
+          <span>{{ 'tournament.entry.assist' | translate }}</span>
+          <span>{{ 'tournament.entry.club' | translate }}</span>
+          <span>{{ 'common.remove' | translate }}</span>
+        </div>
+
+        @if (goalRows.length === 0) {
+          <div class="tournament-page__empty-row">{{ 'tournament.entry.noGoals' | translate }}</div>
+        } @else {
+          <div formArrayName="goals">
+            @for (goal of goalRows.controls; track $index) {
+              <div class="tournament-page__row tournament-page__row--goal" [formGroupName]="$index">
+                <label class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.minute' | translate }}</span>
+                  <input type="text" class="tournament-page__input" formControlName="minute" [disabled]="!isAdmin()" />
+                </label>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.scorer' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="playerOptions(goal.controls.club.value)"
+                    [selectedValue]="goal.controls.scorer.value"
+                    (selectedValueChange)="goal.controls.scorer.setValue($event)"
+                    [disabled]="!isAdmin() || playersForClub(goal.controls.club.value).length === 0"
+                    [placeholder]="'tournament.entry.playerLookupPending' | translate"
+                  />
+                </div>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.assist' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="assistOptions(goal.controls.club.value)"
+                    [selectedValue]="goal.controls.assist.value"
+                    (selectedValueChange)="goal.controls.assist.setValue($event)"
+                    [disabled]="!isAdmin() || playersForClub(goal.controls.club.value).length === 0"
+                    [placeholder]="'tournament.entry.noAssist' | translate"
+                  />
+                </div>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.club' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="clubOptions()"
+                    [selectedValue]="goal.controls.club.value"
+                    (selectedValueChange)="goal.controls.club.setValue($event)"
+                    [disabled]="!isAdmin()"
+                    [placeholder]="'tournament.entry.selectClub' | translate"
+                  />
+                </div>
+                <span class="tournament-page__actions">
+                  <button
+                    type="button"
+                    class="tournament-page__icon-btn tournament-page__icon-btn--danger"
+                    (click)="removeGoal($index)"
+                    [disabled]="!isAdmin()"
+                  >
+                    {{ 'common.remove' | translate }}
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.entry.cards' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.entry.cardsCopy' | translate }}</p>
+        </div>
+        <button type="button" class="tournament-page__chip" (click)="addCard()" [disabled]="!isAdmin()">
+          {{ 'tournament.entry.addCard' | translate }}
+        </button>
+      </div>
+
+      <div class="tournament-page__table">
+        <div class="tournament-page__row tournament-page__row--head tournament-page__row--card">
+          <span>{{ 'tournament.entry.minute' | translate }}</span>
+          <span>{{ 'tournament.entry.player' | translate }}</span>
+          <span>{{ 'tournament.entry.club' | translate }}</span>
+          <span>{{ 'tournament.entry.cardType' | translate }}</span>
+          <span>{{ 'common.remove' | translate }}</span>
+        </div>
+
+        @if (cardRows.length === 0) {
+          <div class="tournament-page__empty-row">{{ 'tournament.entry.noCards' | translate }}</div>
+        } @else {
+          <div formArrayName="cards">
+            @for (card of cardRows.controls; track $index) {
+              <div class="tournament-page__row tournament-page__row--card" [formGroupName]="$index">
+                <label class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.minute' | translate }}</span>
+                  <input type="text" class="tournament-page__input" formControlName="minute" [disabled]="!isAdmin()" />
+                </label>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.player' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="playerOptions(card.controls.club.value)"
+                    [selectedValue]="card.controls.player.value"
+                    (selectedValueChange)="card.controls.player.setValue($event)"
+                    [disabled]="!isAdmin() || playersForClub(card.controls.club.value).length === 0"
+                    [placeholder]="'tournament.entry.playerLookupPending' | translate"
+                  />
+                </div>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.club' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="clubOptions()"
+                    [selectedValue]="card.controls.club.value"
+                    (selectedValueChange)="card.controls.club.setValue($event)"
+                    [disabled]="!isAdmin()"
+                    [placeholder]="'tournament.entry.selectClub' | translate"
+                  />
+                </div>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.cardType' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="cardTypeOptions()"
+                    [selectedValue]="card.controls.cardType.value"
+                    (selectedValueChange)="card.controls.cardType.setValue($any($event))"
+                    [disabled]="!isAdmin()"
+                  />
+                </div>
+                <span class="tournament-page__actions">
+                  <button
+                    type="button"
+                    class="tournament-page__icon-btn tournament-page__icon-btn--danger"
+                    (click)="removeCard($index)"
+                    [disabled]="!isAdmin()"
+                  >
+                    {{ 'common.remove' | translate }}
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.entry.saves' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.entry.savesCopy' | translate }}</p>
+        </div>
+        <button type="button" class="tournament-page__chip" (click)="addSave()" [disabled]="!isAdmin()">
+          {{ 'tournament.entry.addSave' | translate }}
+        </button>
+      </div>
+
+      <div class="tournament-page__table">
+        <div class="tournament-page__row tournament-page__row--head tournament-page__row--save">
+          <span>{{ 'tournament.entry.minute' | translate }}</span>
+          <span>{{ 'tournament.entry.goalkeeper' | translate }}</span>
+          <span>{{ 'tournament.entry.club' | translate }}</span>
+          <span>{{ 'tournament.entry.detail' | translate }}</span>
+          <span>{{ 'common.remove' | translate }}</span>
+        </div>
+
+        @if (saveRows.length === 0) {
+          <div class="tournament-page__empty-row">{{ 'tournament.entry.noSaves' | translate }}</div>
+        } @else {
+          <div formArrayName="saves">
+            @for (save of saveRows.controls; track $index) {
+              <div class="tournament-page__row tournament-page__row--save" [formGroupName]="$index">
+                <label class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.minute' | translate }}</span>
+                  <input type="text" class="tournament-page__input" formControlName="minute" [disabled]="!isAdmin()" />
+                </label>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.goalkeeper' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="playerOptions(save.controls.club.value)"
+                    [selectedValue]="save.controls.keeper.value"
+                    (selectedValueChange)="save.controls.keeper.setValue($event)"
+                    [disabled]="!isAdmin() || playersForClub(save.controls.club.value).length === 0"
+                    [placeholder]="'tournament.entry.playerLookupPending' | translate"
+                  />
+                </div>
+                <div class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.club' | translate }}</span>
+                  <app-dropdown
+                    size="small"
+                    [options]="clubOptions()"
+                    [selectedValue]="save.controls.club.value"
+                    (selectedValueChange)="save.controls.club.setValue($event)"
+                    [disabled]="!isAdmin()"
+                    [placeholder]="'tournament.entry.selectClub' | translate"
+                  />
+                </div>
+                <label class="tournament-page__cell">
+                  <span class="tournament-page__sr-only">{{ 'tournament.entry.detail' | translate }}</span>
+                  <input type="text" class="tournament-page__input" formControlName="detail" [disabled]="!isAdmin()" />
+                </label>
+                <span class="tournament-page__actions">
+                  <button
+                    type="button"
+                    class="tournament-page__icon-btn tournament-page__icon-btn--danger"
+                    (click)="removeSave($index)"
+                    [disabled]="!isAdmin()"
+                  >
+                    {{ 'common.remove' | translate }}
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="tournament-page__section">
+      <div class="tournament-page__section-header">
+        <div>
+          <h2 class="tournament-page__section-title">{{ 'tournament.entry.previewTitle' | translate }}</h2>
+          <p class="tournament-page__section-subtitle">{{ 'tournament.entry.previewCopy' | translate }}</p>
+        </div>
+        <span class="tournament-page__section-meta">{{ scoreLine() }}</span>
+      </div>
+
+      <div class="tournament-page__preview">
+        <article class="tournament-page__preview-card tournament-page__preview-card--feed">
+          <span class="tournament-page__preview-label">{{ 'tournament.entry.previewFeed' | translate }}</span>
+          @if (previewFeed().length === 0) {
+            <p class="tournament-page__preview-empty">{{ 'tournament.entry.previewEmpty' | translate }}</p>
+          } @else {
+            <div class="tournament-page__preview-feed">
+              @for (item of previewFeed(); track item.id) {
+                <div class="tournament-page__preview-item">
+                  <span class="tournament-page__preview-kind">{{ previewKindLabel(item.kind) }}</span>
+                  <strong class="tournament-page__preview-minute">{{ item.minute }}</strong>
+                  <div class="tournament-page__preview-body">
+                    <span class="tournament-page__preview-title">{{ item.title }}</span>
+                    <small>{{ item.detail }}</small>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      </div>
+
+      @if (statusMessage()) {
+        <p class="tournament-page__status" role="status">{{ statusMessage() }}</p>
+      }
+
+      <div class="tournament-page__actions-panel">
+        <button type="submit" class="tournament-page__submit" [disabled]="!canSave()">
+          {{ saveLabel() }}
+        </button>
+      </div>
+    </section>
+  </form>
+</section>

@@ -1,0 +1,128 @@
+.strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  &__lead {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__heading {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  &__count {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &__pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1 1 auto;
+    justify-content: center;
+
+    @media (max-width: 640px) {
+      justify-content: flex-start;
+    }
+  }
+
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  &__pill--on {
+    border-color: rgba(40, 167, 69, 0.35);
+    color: var(--color-text);
+    background: rgba(40, 167, 69, 0.08);
+  }
+
+  &__pill--demo {
+    border-style: dashed;
+  }
+
+  &__pill--pending {
+    opacity: 0.6;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-text-subtle);
+  }
+
+  &__pill--on &__dot {
+    background: var(--color-success);
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.15);
+  }
+
+  &__name {
+    font-weight: 500;
+  }
+
+  &__tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--color-hover);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+
+  &__tag--muted {
+    opacity: 0.7;
+  }
+
+  &__btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: 8px 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+}

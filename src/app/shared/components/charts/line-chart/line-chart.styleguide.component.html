@@ -1,0 +1,39 @@
+<section class="line-chart-styleguide">
+  <h2 class="text-headline-large">Line Chart</h2>
+
+  <!-- Single Series - Smooth Line with Area -->
+  <div class="line-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Single Series - With Area</h3>
+    <div class="line-chart-styleguide__demo">
+      <app-line-chart [config]="smoothLineConfig"></app-line-chart>
+    </div>
+    <pre class="line-chart-styleguide__code"><code [innerText]="smoothLineCode"></code></pre>
+  </div>
+
+  <!-- Multi Series - Straight Lines -->
+  <div class="line-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Multi Series - Straight Lines</h3>
+    <div class="line-chart-styleguide__demo">
+      <app-line-chart [config]="straightLineConfig"></app-line-chart>
+    </div>
+    <pre class="line-chart-styleguide__code"><code [innerText]="straightLineCode"></code></pre>
+  </div>
+
+  <!-- Multi Series - Thick Lines with Symbols -->
+  <div class="line-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Multi Series - Thick Lines</h3>
+    <div class="line-chart-styleguide__demo">
+      <app-line-chart [config]="thickLineConfig"></app-line-chart>
+    </div>
+    <pre class="line-chart-styleguide__code"><code [innerText]="thickLineCode"></code></pre>
+  </div>
+
+  <!-- Multi Series - Minimal -->
+  <div class="line-chart-styleguide__subsection">
+    <h3 class="text-headline-small">Multi Series - Minimal</h3>
+    <div class="line-chart-styleguide__demo">
+      <app-line-chart [config]="minimalLineConfig"></app-line-chart>
+    </div>
+    <pre class="line-chart-styleguide__code"><code [innerText]="minimalLineCode"></code></pre>
+  </div>
+</section>

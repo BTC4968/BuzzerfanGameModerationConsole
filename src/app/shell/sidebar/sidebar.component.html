@@ -1,0 +1,129 @@
+<aside class="sidebar" [class.sidebar--collapsed]="state.collapsed()">
+  <div class="sidebar__brand">
+    <img class="sidebar__logo" src="/favicon_buzzer.png" alt="" aria-hidden="true" />
+    <div class="sidebar__brand-text">
+      <strong>Buzzer</strong>
+      <small>{{ 'auth.brand.adminConsole' | translate }}</small>
+    </div>
+    <button
+      type="button"
+      class="sidebar__collapse"
+      (click)="toggleCollapse()"
+      [attr.aria-label]="(state.collapsed() ? 'shell.sidebar.actions.expand' : 'shell.sidebar.actions.collapse') | translate"
+      [attr.aria-pressed]="state.collapsed()"
+      [attr.title]="(state.collapsed() ? 'shell.sidebar.actions.expand' : 'shell.sidebar.actions.collapse') | translate"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ state.collapsed() ? 'chevron_right' : 'chevron_left' }}
+      </span>
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="sidebar__search"
+    (click)="openPalette()"
+    [attr.title]="state.collapsed() ? 'Search (' + (isMac ? '⌘K' : 'Ctrl+K') + ')' : null"
+  >
+    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+    <span class="sidebar__search-label">{{ 'shell.sidebar.searchPlaceholder' | translate }}</span>
+    <kbd class="sidebar__search-hint">{{ isMac ? '⌘K' : 'Ctrl K' }}</kbd>
+  </button>
+
+  <nav class="sidebar__nav" aria-label="Primary">
+    @for (group of visibleGroups(); track group.label) {
+      <div class="sidebar__group">
+        <div class="sidebar__group-label">{{ group.label | translate }}</div>
+        <ul class="sidebar__list">
+          @for (item of group.items; track item.path) {
+            <li>
+              <a
+                class="sidebar__link"
+                [routerLink]="item.path"
+                routerLinkActive="sidebar__link--active"
+                [attr.title]="state.collapsed() ? (item.label | translate) : null"
+              >
+                <span class="material-symbols-outlined sidebar__icon" aria-hidden="true">
+                  {{ item.icon }}
+                </span>
+                <span class="sidebar__link-label">{{ item.label | translate }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar__actions" [class.sidebar__actions--collapsed]="state.collapsed()">
+    <!-- Theme Toggle -->
+    <button
+      type="button"
+      class="sidebar__action-btn"
+      (click)="toggleTheme()"
+      [attr.aria-label]="(theme.isDark() ? 'shell.sidebar.actions.lightTheme' : 'shell.sidebar.actions.darkTheme') | translate"
+      [attr.title]="(theme.isDark() ? 'shell.sidebar.actions.lightTheme' : 'shell.sidebar.actions.darkTheme') | translate"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ theme.isDark() ? 'dark_mode' : 'light_mode' }}
+      </span>
+    </button>
+
+    <!-- Language Selector -->
+    <div class="sidebar__lang">
+      <button
+        type="button"
+        class="sidebar__action-btn"
+        (click)="toggleLangMenu()"
+        aria-haspopup="listbox"
+        [attr.aria-expanded]="langMenuOpen()"
+        [attr.aria-label]="'Select language (current: ' + i18n.languageName(i18n.currentLang()) + ')'"
+        [attr.title]="'Select language (current: ' + i18n.languageName(i18n.currentLang()) + ')'"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">language</span>
+        <span class="sidebar__action-badge">{{ i18n.currentLang().toUpperCase() }}</span>
+        <span class="material-symbols-outlined sidebar__lang-caret" aria-hidden="true">
+          {{ langMenuOpen() ? 'expand_less' : 'expand_more' }}
+        </span>
+      </button>
+
+      @if (langMenuOpen()) {
+        <button
+          type="button"
+          class="sidebar__lang-backdrop"
+          (click)="closeLangMenu()"
+          aria-hidden="true"
+          tabindex="-1"
+        ></button>
+        <ul class="sidebar__lang-menu" role="listbox" aria-label="Language">
+          @for (lang of i18n.supportedLangs(); track lang) {
+            <li>
+              <button
+                type="button"
+                class="sidebar__lang-option"
+                [class.sidebar__lang-option--active]="lang === i18n.currentLang()"
+                role="option"
+                [attr.aria-selected]="lang === i18n.currentLang()"
+                (click)="selectLanguage(lang)"
+              >
+                <span class="sidebar__lang-code">{{ lang.toUpperCase() }}</span>
+                <span class="sidebar__lang-name">{{ i18n.languageName(lang) }}</span>
+                @if (lang === i18n.currentLang()) {
+                  <span class="material-symbols-outlined sidebar__lang-check" aria-hidden="true">check</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__avatar" aria-hidden="true">{{ currentUserInitial() }}</div>
+    <div class="sidebar__who">
+      <strong>{{ currentUser()?.email ?? 'Signed in user' }}</strong>
+      <button type="button" class="sidebar__signout" (click)="signOut()">{{ 'shell.sidebar.signout' | translate }}</button>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,82 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Restricted Words</h1>
+      <p class="admin-page__subtitle">Words and phrases filtered from posts, captions and chat. High severity triggers an immediate hold.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Total</span><span class="admin-page__metric-value">{{ counts().total }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">High</span><span class="admin-page__metric-value">{{ counts().high }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Medium</span><span class="admin-page__metric-value">{{ counts().medium }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Low</span><span class="admin-page__metric-value">{{ counts().low }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar restricted-words__toolbar">
+    <input
+      class="admin-page__search"
+      type="search"
+      placeholder="Search by word, category or moderator"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+  </div>
+
+  <form class="restricted-words__add" (submit)="$event.preventDefault(); add()">
+    <input
+      class="admin-page__search restricted-words__input"
+      type="text"
+      placeholder="Add a new word or phrase"
+      [ngModel]="newWord()"
+      (ngModelChange)="newWord.set($event)"
+      name="new-word"
+    />
+    <select
+      class="restricted-words__select"
+      [ngModel]="newCategory()"
+      (ngModelChange)="onCategoryChange($event)"
+      name="category"
+    >
+      <option value="PROFANITY">Profanity</option>
+      <option value="SLUR">Slur</option>
+      <option value="SPAM">Spam</option>
+      <option value="POLITICAL">Political</option>
+    </select>
+    <select
+      class="restricted-words__select"
+      [ngModel]="newSeverity()"
+      (ngModelChange)="onSeverityChange($event)"
+      name="severity"
+    >
+      <option value="LOW">Low</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="HIGH">High</option>
+    </select>
+    <button type="submit" class="admin-page__btn admin-page__btn--primary">Add</button>
+  </form>
+
+  <div class="admin-page__table restricted-words__table">
+    <div class="admin-page__row admin-page__row--head restricted-words__row">
+      <span>Word</span>
+      <span>Category</span>
+      <span>Severity</span>
+      <span>Added by</span>
+      <span>Added at</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row restricted-words__row">
+        <span class="admin-page__cell-strong restricted-words__word">{{ row.word }}</span>
+        <span>{{ categoryLabel(row.category) }}</span>
+        <span><span class="admin-page__pill" [class]="severityPillModifier(row.severity)">{{ row.severity }}</span></span>
+        <span class="admin-page__cell-muted">{{ row.addedBy }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.addedAt) }}</span>
+        <span>
+          <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="remove(row.id)">Remove</button>
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No words match the current filter.</div>
+    }
+  </div>
+</section>

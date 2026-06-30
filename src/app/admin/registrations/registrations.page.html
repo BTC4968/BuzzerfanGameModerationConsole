@@ -1,0 +1,95 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Registrations</h1>
+      <p class="admin-page__subtitle">Review incoming sign-ups and decide who lands on the platform.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Pending</span>
+        <span class="admin-page__metric-value">{{ counts().pending }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Approved</span>
+        <span class="admin-page__metric-value">{{ counts().approved }}</span>
+      </div>
+      <div class="admin-page__metric">
+        <span class="admin-page__metric-label">Rejected</span>
+        <span class="admin-page__metric-value">{{ counts().rejected }}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input
+      class="admin-page__search"
+      type="search"
+      placeholder="Search by handle, email or country"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+    <div class="admin-page__chips">
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'ALL'"
+        (click)="setFilter('ALL')"
+      >All</button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'PENDING'"
+        (click)="setFilter('PENDING')"
+      >Pending</button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'APPROVED'"
+        (click)="setFilter('APPROVED')"
+      >Approved</button>
+      <button
+        type="button"
+        class="admin-page__chip"
+        [class.admin-page__chip--active]="statusFilter() === 'REJECTED'"
+        (click)="setFilter('REJECTED')"
+      >Rejected</button>
+    </div>
+  </div>
+
+  <div class="admin-page__table registrations__table">
+    <div class="admin-page__row admin-page__row--head registrations__row">
+      <span>Handle</span>
+      <span>Email</span>
+      <span>Country</span>
+      <span>Submitted</span>
+      <span>Status</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row registrations__row">
+        <span class="admin-page__cell-strong">{{ row.handle }}</span>
+        <span class="admin-page__cell-muted">{{ row.email }}</span>
+        <span>{{ row.country }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.submittedAt) }}</span>
+        <span>
+          <span
+            class="admin-page__pill"
+            [class.admin-page__pill--success]="row.status === 'APPROVED'"
+            [class.admin-page__pill--warn]="row.status === 'PENDING'"
+            [class.admin-page__pill--danger]="row.status === 'REJECTED'"
+          >{{ row.status }}</span>
+        </span>
+        <span class="registrations__actions">
+          @if (row.status === 'PENDING') {
+            <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="approve(row.id)">Approve</button>
+            <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="reject(row.id)">Reject</button>
+          } @else {
+            <span class="admin-page__cell-muted">Resolved</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No registrations match the current filter.</div>
+    }
+  </div>
+</section>

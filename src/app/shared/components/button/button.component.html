@@ -1,0 +1,13 @@
+<button type="button" [disabled]="disabled()" class="btn"
+  [class]="'btn--' + variant() + ' btn--' + size() + ' btn--' + widthMode() + ' btn--type-' + type()"
+  [class.btn--with-icon]="icon()" [class.btn--round]="isRound()" [attr.aria-label]="ariaLabel()"
+  [style.--btn-width.px]="widthMode() === 'fixed' ? width() : null">
+  @if (icon()) {
+  <span class="material-symbols-outlined btn__icon" aria-hidden="true">
+    {{icon()}}
+  </span>
+  }
+  <span class="btn__label">
+    <ng-content></ng-content>
+  </span>
+</button>

@@ -1,0 +1,142 @@
+<section class="composer">
+  <div class="composer__grid">
+    <div class="composer__compose">
+      <h3 class="composer__section-title">1. {{ 'publishing.composer.image' | translate }}</h3>
+      <app-file-picker
+        (fileSelected)="onFileSelected($event)"
+        (fileCleared)="onFileCleared()"
+      />
+
+      <h3 class="composer__section-title">2. {{ 'publishing.composer.caption' | translate }}</h3>
+      <textarea
+        class="composer__textarea"
+        rows="3"
+        [ngModel]="caption()"
+        (ngModelChange)="caption.set($event)"
+      ></textarea>
+
+      <h3 class="composer__section-title">3. {{ 'publishing.composer.hashtags' | translate }}</h3>
+      <input
+        class="composer__input"
+        type="text"
+        [ngModel]="hashtags()"
+        (ngModelChange)="hashtags.set($event)"
+      />
+
+      <h3 class="composer__section-title">4. {{ 'publishing.composer.altText' | translate }}</h3>
+      <input
+        class="composer__input"
+        type="text"
+        [ngModel]="altText()"
+        (ngModelChange)="altText.set($event)"
+      />
+    </div>
+
+    <aside class="composer__targets">
+      <div class="composer__targets-head">
+        <h3 class="composer__section-title">{{ 'publishing.composer.publishTo' | translate }}</h3>
+        <button type="button" class="composer__refresh" (click)="onRefreshState()">{{ 'common.refresh' | translate }}</button>
+      </div>
+      <ul class="composer__targets-list">
+        @for (option of platformOptions(); track option.platform) {
+          <li class="composer__target">
+            <label class="composer__target-label">
+              <input
+                type="checkbox"
+                class="composer__target-checkbox"
+                [disabled]="!option.selectable"
+                [checked]="isSelected(option.platform)"
+                (change)="onTogglePlatform(option.platform, $any($event.target).checked)"
+              />
+              <span class="composer__target-name">{{ option.label }}</span>
+              @if (option.reason !== null) {
+                <span class="composer__target-reason">{{ option.reason }}</span>
+              }
+            </label>
+          </li>
+        }
+      </ul>
+
+      <button
+        type="button"
+        class="composer__publish"
+        [disabled]="!canPublish()"
+        (click)="onPublish()"
+      >
+        {{ publishing$() ? ('publishing.composer.publishing' | translate) : ('publishing.composer.publish' | translate) }}
+      </button>
+
+      <div class="composer__guide" aria-labelledby="composer-guide-title">
+        <h3 id="composer-guide-title" class="composer__guide-title">
+          <span class="material-symbols-outlined" aria-hidden="true">tips_and_updates</span>
+          {{ 'publishing.guide.title' | translate }}
+        </h3>
+        <ol class="composer__guide-steps">
+          <li>
+            <strong>{{ 'publishing.guide.step1Title' | translate }}</strong>
+            {{ 'publishing.guide.step1Body' | translate }}
+          </li>
+          <li>
+            <strong>{{ 'publishing.guide.step2Title' | translate }}</strong>
+            {{ 'publishing.guide.step2Body' | translate }}
+          </li>
+          <li>
+            <strong>{{ 'publishing.guide.step3Title' | translate }}</strong>
+            {{ 'publishing.guide.step3Body' | translate }}
+          </li>
+          <li>
+            <strong>{{ 'publishing.guide.step4Title' | translate }}</strong>
+            {{ 'publishing.guide.step4Body' | translate }}
+          </li>
+          <li>
+            <strong>{{ 'publishing.guide.step5Title' | translate }}</strong>
+            {{ 'publishing.guide.step5BodyPre' | translate }} <em>{{ 'publishing.connections.manage' | translate }}</em>.
+          </li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+
+  @if (results().length > 0) {
+    <section class="composer__results">
+      <h3 class="composer__section-title">{{ 'common.results' | translate }}</h3>
+      <ul class="composer__results-list">
+        @for (result of results(); track result.platform) {
+          <li
+            class="composer__result"
+            [class.composer__result--ok]="result.status === 'SUCCESS'"
+            [class.composer__result--fail]="result.status === 'FAILED'"
+          >
+            <div class="composer__result-row">
+              <span class="composer__result-platform">{{ platformLabel(result.platform) }}</span>
+              <span class="composer__result-status">{{ result.status }}</span>
+              @if (result.postUrl !== null) {
+                <a class="composer__result-link" [href]="result.postUrl" target="_blank" rel="noopener">
+                  {{ 'publishing.composer.viewPost' | translate }}
+                </a>
+              }
+              @if (result.error !== null) {
+                <span class="composer__result-error">{{ result.error }}</span>
+              }
+            </div>
+            @if (result.status === 'FAILED') {
+              <div class="composer__result-help">
+                @if (friendlyHint(result.platform, result.error); as hint) {
+                  <p class="composer__result-hint">{{ hint }}</p>
+                }
+                <button
+                  type="button"
+                  class="composer__result-guide"
+                  (click)="onShowGuide(result.platform)"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">help</span>
+                  {{ 'publishing.composer.viewGuide' | translate }} {{ platformLabel(result.platform) }}
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>

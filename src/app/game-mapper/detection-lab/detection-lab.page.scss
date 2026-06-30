@@ -1,0 +1,212 @@
+:host {
+  display: block;
+  padding: 1.5rem;
+  color: var(--text-primary, #e5e7eb);
+}
+
+.lab__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+}
+
+.lab__subtitle {
+  margin: 0.35rem 0 0;
+  max-width: 48ch;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.9rem;
+}
+
+.lab__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.lab__model {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+
+  select {
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(148, 163, 184, 0.08);
+    color: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.lab__model-label {
+  color: var(--text-secondary, #9ca3af);
+}
+
+.lab__model-hint {
+  margin: 0 0 1rem;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.8rem;
+}
+
+.lab__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 0.85rem;
+  white-space: nowrap;
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+
+  &[data-state='ready'] .dot { background: #22c55e; }
+  &[data-state='sampling'] .dot { background: #22d3ee; animation: pulse 1s infinite; }
+  &[data-state='error'] .dot { background: #ef4444; }
+  &[data-state='error'] { color: #fca5a5; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.lab__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.5rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab__stage {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.lab__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+// Overlay sits on top of the video; pointer-events off so the controls work.
+.lab__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lab__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lab__metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.1);
+
+  &__value {
+    font-size: 1.5rem;
+    font-weight: 600;
+
+    small {
+      font-size: 0.8rem;
+      font-weight: 400;
+      margin-left: 0.15rem;
+    }
+  }
+
+  &__label {
+    font-size: 0.75rem;
+    color: var(--text-secondary, #9ca3af);
+  }
+}
+
+.lab__actions {
+  display: flex;
+  gap: 0.5rem;
+
+  button {
+    flex: 1;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.08);
+    color: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: rgba(148, 163, 184, 0.18); }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+  }
+}
+
+.lab__panel-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.lab__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 0.3rem 0.4rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  }
+
+  th {
+    color: var(--text-secondary, #9ca3af);
+    font-weight: 500;
+  }
+}
+
+.lab__empty {
+  color: var(--text-secondary, #9ca3af);
+  font-size: 0.85rem;
+}

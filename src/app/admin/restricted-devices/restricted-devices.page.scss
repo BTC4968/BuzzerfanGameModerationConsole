@@ -1,0 +1,17 @@
+.restricted-devices {
+  &__row {
+    grid-template-columns:
+      minmax(220px, 2fr)
+      100px
+      minmax(140px, 1fr)
+      minmax(140px, 1fr)
+      minmax(160px, 1fr)
+      minmax(120px, auto);
+  }
+
+  &__id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+}

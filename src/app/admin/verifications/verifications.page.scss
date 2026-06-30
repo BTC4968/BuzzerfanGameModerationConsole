@@ -1,0 +1,148 @@
+.verifications-page {
+  display: grid;
+  gap: 12px;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+  color: var(--color-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  &__table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  &__row {
+    font-size: 0.875rem;
+
+    > * {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-table-row-bg);
+      box-sizing: border-box;
+    }
+
+    > *:nth-child(even) {
+      background: var(--color-table-row-alt-bg);
+    }
+
+    tbody & {
+      &:hover > * {
+          background: var(--color-table-row-hover-bg);
+      }
+    }
+
+    &--head {
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+
+      > * {
+        background: var(--color-table-head-bg);
+        text-align: center;
+      }
+
+      > *:nth-child(even) {
+        background: var(--color-table-head-bg);
+      }
+    }
+  }
+
+  &__handle {
+    font-weight: 600;
+  }
+
+  &__doc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__date {
+    color: var(--color-text-muted);
+  }
+
+  &__status {
+    text-align: center;
+  }
+
+  &__actions {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  &__action-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    &--approve {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    &--reject {
+      background: var(--color-surface);
+      color: var(--color-danger);
+      border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
+
+      &:hover {
+        background: color-mix(in srgb, var(--color-danger) 10%, var(--color-hover));
+      }
+    }
+  }
+
+  &__closed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--color-hover);
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+
+  &__empty {
+    padding: 32px;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  &__status-col {
+    width: 110px;
+  }
+
+  &__actions-col {
+    width: 180px;
+  }
+
+  @media (max-width: 640px) {
+    &__row {
+      > * {
+        padding: 12px 14px;
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+<div class="style-guide">
+  <header class="style-guide__header">
+    <h1 class="style-guide__title">Design System</h1>
+    <p class="style-guide__subtitle">Shared components and design tokens for the Buzzer console.</p>
+  </header>
+
+  <div class="style-guide__container">
+    <!-- Component navigation -->
+    <aside class="style-guide__sidebar">
+      <h3 class="style-guide__sidebar-title">Components</h3>
+
+      <!-- Desktop: Accordion -->
+      <nav class="style-guide__nav style-guide__nav--accordion">
+        @for (group of componentGroups(); track group.name) {
+          <div class="style-guide__accordion-item">
+            <button
+              class="style-guide__accordion-header"
+              (click)="toggleGroup(group.name)"
+              [attr.aria-expanded]="isGroupExpanded(group.name)"
+            >
+              {{ group.name }}
+              <span class="style-guide__accordion-icon">
+                <span class="material-symbols-outlined">
+                  {{ isGroupExpanded(group.name) ? 'expand_less' : 'expand_more' }}
+                </span>
+              </span>
+            </button>
+            @if (isGroupExpanded(group.name)) {
+              <div class="style-guide__accordion-content">
+                @for (item of group.items; track item.id) {
+                  <button
+                    class="style-guide__nav-item"
+                    [class.style-guide__nav-item--active]="isComponentSelected(item.id)"
+                    (click)="selectComponent(item.id)"
+                  >
+                    {{ item.label }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </nav>
+
+      <!-- Mobile: Group Dropdowns -->
+      <div class="style-guide__mobile-groups">
+        @for (group of componentGroups(); track group.name) {
+          <div class="style-guide__group-dropdown-wrapper">
+            <button 
+              class="style-guide__group-dropdown-toggle"
+              [class.style-guide__group-dropdown-toggle--open]="selectedGroup() === group.name"
+              (click)="selectGroup(selectedGroup() === group.name ? '' : group.name, $event)"
+            >
+              {{ group.name }}
+              <span class="material-symbols-outlined">expand_more</span>
+            </button>
+            @if (selectedGroup() === group.name && dropdownPos()) {
+              <nav
+                class="style-guide__mobile-group-items"
+                [style.top.px]="dropdownPos()!.top"
+                [style.left.px]="dropdownPos()!.left"
+                [style.width.px]="dropdownPos()!.width"
+              >
+                @for (item of group.items; track item.id) {
+                  <button
+                    class="style-guide__nav-item"
+                    [class.style-guide__nav-item--active]="isComponentSelected(item.id)"
+                    (click)="selectComponent(item.id)"
+                  >
+                    {{ item.label }}
+                  </button>
+                }
+              </nav>
+            }
+          </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Showcase -->
+    <main class="style-guide__content">
+      <div class="style-guide__toolbar">
+        <h2 class="style-guide__component-title">{{ selectedLabel() }}</h2>
+
+        <div class="style-guide__toolbar-actions">
+          <div class="style-guide__tabs" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              class="style-guide__tab"
+              [class.style-guide__tab--active]="viewMode() === 'preview'"
+              [attr.aria-selected]="viewMode() === 'preview'"
+              (click)="setView('preview')"
+            >
+              Preview
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="style-guide__tab"
+              [class.style-guide__tab--active]="viewMode() === 'code'"
+              [attr.aria-selected]="viewMode() === 'code'"
+              (click)="setView('code')"
+            >
+              Code
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        #showcase
+        class="style-guide__showcase"
+        [class.style-guide__showcase--preview]="viewMode() === 'preview'"
+        [class.style-guide__showcase--code]="viewMode() === 'code'"
+      >
+        @if (selectedComponent() === 'button') {
+          <app-button-styleguide />
+        }
+        @if (selectedComponent() === 'search-bar') {
+          <app-search-bar-styleguide />
+        }
+        @if (selectedComponent() === 'input') {
+          <app-input-styleguide />
+        }
+        @if (selectedComponent() === 'dropdown') {
+          <app-dropdown-styleguide />
+        }
+        @if (selectedComponent() === 'segmented-button') {
+          <app-segmented-button-styleguide />
+        }
+        @if (selectedComponent() === 'chip') {
+          <app-chip-styleguide />
+        }
+        @if (selectedComponent() === 'nav-bar-icon') {
+          <app-nav-bar-icon-styleguide />
+        }
+        @if (selectedComponent() === 'tab') {
+          <app-tab-styleguide />
+        }
+        @if (selectedComponent() === 'tag') {
+          <app-tag-styleguide />
+        }
+        @if (selectedComponent() === 'radiobtn') {
+          <app-radio-button-styleguide />
+        }
+        @if (selectedComponent() === 'checkbox') {
+          <app-checkbox-styleguide />
+        }
+        @if (selectedComponent() === 'switch') {
+          <app-switch-styleguide />
+        }
+        @if (selectedComponent() === 'type-message') {
+          <app-type-message-styleguide />
+        }
+        @if (selectedComponent() === 'line-chart') {
+          <app-line-chart-styleguide />
+        }
+        @if (selectedComponent() === 'area-chart') {
+          <app-area-chart-styleguide />
+        }
+        @if (selectedComponent() === 'bar-chart') {
+          <app-bar-chart-styleguide />
+        }
+        @if (selectedComponent() === 'pie-chart') {
+          <app-pie-chart-styleguide />
+        }
+      </div>
+    </main>
+  </div>
+</div>

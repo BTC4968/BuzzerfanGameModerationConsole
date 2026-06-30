@@ -1,0 +1,30 @@
+<section class="nav-bar-icon-styleguide">
+  <h2 class="text-headline-large">Nav Bar Icon</h2>
+
+  <!-- Icon Only -->
+  <div class="nav-bar-icon-styleguide__subsection">
+    <h3 class="text-headline-small">Icon Only - hover to preview active style</h3>
+    <div class="nav-bar-icon-styleguide__demo">
+      <app-nav-bar-icon
+        icon="settings"
+        [active]="activeIcon() === 'settings'"
+        (click)="setActive('settings')"
+      />
+    </div>
+    <pre class="nav-bar-icon-styleguide__code"><code [innerText]="iconOnlyCode"></code></pre>
+  </div>
+
+  <!-- Icon With Label -->
+  <div class="nav-bar-icon-styleguide__subsection">
+    <h3 class="text-headline-small">Icon With Label - hover to preview active style</h3>
+    <div class="nav-bar-icon-styleguide__demo">
+      <app-nav-bar-icon
+        icon="settings"
+        label="Settings"
+        [active]="activeIcon() === 'settings-lbl'"
+        (click)="setActive('settings-lbl')"
+      />
+    </div>
+    <pre class="nav-bar-icon-styleguide__code"><code [innerText]="iconWithLabelCode"></code></pre>
+  </div>
+</section>

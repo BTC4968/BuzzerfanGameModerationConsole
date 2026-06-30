@@ -1,0 +1,153 @@
+<section class="button-styleguide">
+  <h2 class="text-headline-large">Buttons</h2>
+
+  <!-- Primary - Default -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Primary - Default</h3>
+    <div class="button-styleguide__demo">
+      <app-button variant="primary" size="default" widthMode="full">Button</app-button>
+      <app-button variant="primary" size="default" widthMode="fixed" [disabled]="true">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="primaryDefaultCode"></code></pre>
+  </div>
+
+  <!-- Primary - With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Primary - With Icon</h3>
+    <div class="button-styleguide__demo">
+      <app-button variant="primary" size="default" widthMode="full" icon="open_in_new">Button</app-button>
+      <app-button variant="primary" size="default" widthMode="fixed" icon="open_in_new" [disabled]="true">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="primaryWithIconCode"></code></pre>
+  </div>
+
+  <!-- Secondary - Default -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Secondary - Default</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button variant="secondary" size="default" widthMode="full">Button</app-button>
+      <app-button variant="secondary" size="default" [disabled]="true" widthMode="fixed">Disabled</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="secondaryDefaultCode"></code></pre>
+  </div>
+
+  <!-- Secondary - With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Secondary - With Icon</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button variant="secondary" size="default" widthMode="full" icon="open_in_new">Button</app-button>
+      <app-button variant="secondary" size="default" [disabled]="true" widthMode="fixed" icon="open_in_new">Disabled</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="secondaryWithIconCode"></code></pre>
+  </div>
+
+  <!-- Primary - Small -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Primary - Small</h3>
+    <div class="button-styleguide__demo">
+      <app-button variant="primary" size="small" widthMode="full">Button</app-button>
+      <app-button variant="primary" size="small" [disabled]="true" widthMode="fixed">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="primarySmallCode"></code></pre>
+  </div>
+
+  <!-- Primary - Small With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Primary - Small With Icon</h3>
+    <div class="button-styleguide__demo">
+      <app-button variant="primary" size="small" widthMode="full" icon="open_in_new">Button</app-button>
+      <app-button variant="primary" size="small" widthMode="fixed" icon="open_in_new" [disabled]="true">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="primarySmallWithIconCode"></code></pre>
+  </div>
+
+  <!-- Secondary - Small -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Secondary - Small</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button variant="secondary" size="small" widthMode="full">Button</app-button>
+      <app-button variant="secondary" size="small" [disabled]="true" widthMode="fixed">Disabled</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="secondarySmallCode"></code></pre>
+  </div>
+
+  <!-- Secondary - Small With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Secondary - Small With Icon</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button variant="secondary" size="small" icon="open_in_new" widthMode="full">Button</app-button>
+      <app-button variant="secondary" size="small" [disabled]="true" widthMode="fixed" icon="open_in_new">Disabled</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="secondarySmallWithIconCode"></code></pre>
+  </div>
+
+  <!-- Badge -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Badge</h3>
+    <div class="button-styleguide__demo">
+      <app-button type="badge" icon="bolt">Button</app-button>
+      <app-button type="badge" icon="bolt" [disabled]="true">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="badgeCode"></code></pre>
+  </div>
+
+  <!-- List -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">List</h3>
+    <div class="button-styleguide__demo">
+      <app-button type="list">Text</app-button>
+      <app-button type="list" [disabled]="true">Text</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="listCode"></code></pre>
+  </div>
+
+  <!-- List - Secondary -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">List - Secondary</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button type="list" variant="secondary">Text</app-button>
+      <app-button type="list" variant="secondary" [disabled]="true">Text</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="listSecondaryCode"></code></pre>
+  </div>
+
+  <!-- Small - Round -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Small - Round</h3>
+    <div class="button-styleguide__demo">
+      <app-button size="small" [isRound]="true">Button</app-button>
+      <app-button size="small" [isRound]="true" [disabled]="true">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="smallRoundCode"></code></pre>
+  </div>
+
+  <!-- Small - Round - Secondary -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Small - Round - Secondary</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button size="small" [isRound]="true" variant="secondary">Text</app-button>
+      <app-button size="small" [isRound]="true" variant="secondary" [disabled]="true">Text</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="smallRoundSecondaryCode"></code></pre>
+  </div>
+
+  <!-- Small - Round With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Small - Round With Icon</h3>
+    <div class="button-styleguide__demo">
+      <app-button size="small" [isRound]="true" icon="open_in_new">Button</app-button>
+      <app-button size="small" [isRound]="true" [disabled]="true" icon="open_in_new">Button</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="smallRoundWithIconCode"></code></pre>
+  </div>
+
+  <!-- Small - Round - Secondary With Icon -->
+  <div class="button-styleguide__subsection">
+    <h3 class="text-headline-small">Small - Round - Secondary With Icon</h3>
+    <div class="button-styleguide__demo button-styleguide__demo--secondary">
+      <app-button size="small" [isRound]="true" variant="secondary" icon="open_in_new">Text</app-button>
+      <app-button size="small" [isRound]="true" variant="secondary" [disabled]="true" icon="open_in_new">Text</app-button>
+    </div>
+    <pre class="button-styleguide__code"><code [innerText]="smallRoundSecondaryWithIconCode"></code></pre>
+  </div>
+</section>

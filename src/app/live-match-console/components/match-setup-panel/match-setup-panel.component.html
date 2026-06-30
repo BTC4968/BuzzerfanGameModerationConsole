@@ -1,0 +1,72 @@
+<section class="match-setup">
+  <div class="match-setup__grid">
+    <label class="match-setup__field">
+      <span>
+        <i class="material-symbols-outlined">workspace_premium</i>
+        {{ 'lmc.league' | translate }}
+      </span>
+      <select
+        [ngModel]="setup.selectedLeagueId"
+        (ngModelChange)="onLeagueChange($event)"
+      >
+        @for (league of setup.leagues; track league.id) {
+          <option [value]="league.id">{{ league.name }} · {{ league.season }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="match-setup__field">
+      <span>
+        <i class="material-symbols-outlined">layers</i>
+        {{ 'lmc.division' | translate }}
+      </span>
+      <select
+        [ngModel]="setup.selectedDivisionId"
+        (ngModelChange)="onDivisionChange($event)"
+      >
+        @for (division of setup.divisions; track division.id) {
+          <option [value]="division.id">{{ division.name }} · {{ division.region }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="match-setup__field">
+      <span>
+        <i class="material-symbols-outlined">shield</i>
+        {{ 'lmc.homeClub' | translate }}
+      </span>
+      <select
+        [ngModel]="setup.selectedHomeClubId"
+        (ngModelChange)="onHomeClubChange($event)"
+      >
+        @for (club of setup.homeClubs; track club.id) {
+          <option [value]="club.id">{{ club.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="match-setup__field">
+      <span>
+        <i class="material-symbols-outlined">shield</i>
+        {{ 'lmc.awayClub' | translate }}
+      </span>
+      <select
+        [ngModel]="setup.selectedAwayClubId"
+        (ngModelChange)="onAwayClubChange($event)"
+      >
+        @for (club of setup.awayClubs; track club.id) {
+          <option [value]="club.id">{{ club.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <button
+    class="match-setup__button"
+    type="button"
+    [disabled]="!setup.canInitialize"
+    (click)="onInitializeMatch()"
+  >
+    {{ 'lmc.loadMatch' | translate }}
+  </button>
+</section>

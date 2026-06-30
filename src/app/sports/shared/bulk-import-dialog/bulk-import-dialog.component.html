@@ -1,0 +1,78 @@
+<div class="bulk-backdrop" role="presentation" tabindex="-1" (click)="onBackdropClick($event)">
+  <div class="bulk" role="dialog" aria-modal="true" [attr.aria-label]="copy().title">
+    <header class="bulk__header">
+      <div>
+        <h2 class="bulk__title">{{ copy().title }}</h2>
+        <p class="bulk__hint">{{ copy().hint }}</p>
+      </div>
+      <button type="button" class="bulk__close" (click)="closed.emit()" [attr.aria-label]="'common.close' | translate">
+        <app-sports-icon name="close" />
+      </button>
+    </header>
+
+    <div class="bulk__body">
+      <label class="bulk__field">
+        <span class="bulk__label">{{ 'sports.bulk.pasteRows' | translate }}</span>
+        <textarea
+          class="bulk__textarea"
+          rows="8"
+          spellcheck="false"
+          [placeholder]="copy().placeholder"
+          [ngModel]="raw()"
+          (ngModelChange)="raw.set($event)"
+        ></textarea>
+        <span class="bulk__hint">{{ 'sports.bulk.csvHint' | translate }}</span>
+      </label>
+
+      @if (rows().length > 0) {
+        <div class="bulk__preview">
+          <div class="bulk__preview-head">
+            <h3 class="bulk__preview-title">{{ 'sports.bulk.preview' | translate }}</h3>
+            <span class="bulk__counts">
+              <span class="bulk__count bulk__count--ok">{{ validCount() }} {{ 'sports.bulk.ready' | translate }}</span>
+              @if (errorCount() > 0) {
+                <span class="bulk__count bulk__count--err">{{ errorCount() }} {{ 'sports.bulk.withErrors' | translate }}</span>
+              }
+            </span>
+          </div>
+          <div class="bulk__table">
+            <div class="bulk__row bulk__row--head">
+              @for (col of copy().columns; track col) {
+                <span>{{ col }}</span>
+              }
+            </div>
+            @for (row of rows(); track row.index) {
+              <div class="bulk__row" [class.bulk__row--err]="row.error">
+                <span class="bulk__index">{{ row.index }}</span>
+                @for (cell of row.preview; track $index) {
+                  <span class="bulk__cell">{{ cell }}</span>
+                }
+                <span class="bulk__status">
+                  @if (row.error) {
+                    <span class="bulk__error">{{ row.error }}</span>
+                  } @else {
+                    <span class="bulk__ok">{{ 'sports.bulk.rowReady' | translate }}</span>
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <footer class="bulk__footer">
+      <button type="button" class="bulk__btn bulk__btn--ghost" (click)="closed.emit()">
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        type="button"
+        class="bulk__btn bulk__btn--primary"
+        [disabled]="!canImport()"
+        (click)="onImport()"
+      >
+        {{ 'sports.bulk.import' | translate }} {{ validCount() }}
+      </button>
+    </footer>
+  </div>
+</div>

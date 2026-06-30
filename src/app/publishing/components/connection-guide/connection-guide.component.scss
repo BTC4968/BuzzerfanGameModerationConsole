@@ -1,0 +1,142 @@
+.guide {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+  }
+
+  &__mode {
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(40, 167, 69, 0.15);
+    color: var(--color-success);
+  }
+
+  &__mode--demo {
+    background: var(--color-hover);
+    color: var(--color-text-muted);
+  }
+
+  &__mode--pending {
+    background: rgba(255, 180, 20, 0.15);
+    color: #d18b00;
+  }
+
+  &__close {
+    appearance: none;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    .material-symbols-outlined {
+      font-size: 18px;
+    }
+  }
+
+  &__intro {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+
+  &__section {
+    display: grid;
+    gap: 6px;
+
+    h4 {
+      margin: 0;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+    font-size: 0.875rem;
+    color: var(--color-text);
+  }
+
+  &__steps {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 10px;
+
+    li {
+      display: grid;
+      gap: 4px;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__step-title {
+    font-weight: 600;
+  }
+
+  &__step-body {
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+
+  &__step-link {
+    color: var(--color-accent);
+    text-decoration: none;
+    font-size: 0.8rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-surface);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+}

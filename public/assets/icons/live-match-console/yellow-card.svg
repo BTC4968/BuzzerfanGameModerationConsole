@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="yellowCardFill" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0a6"/>
+      <stop offset="0.45" stop-color="#f4cf51"/>
+      <stop offset="1" stop-color="#c89d0d"/>
+    </linearGradient>
+    <linearGradient id="yellowCardEdge" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff9d8"/>
+      <stop offset="1" stop-color="#8a6a00"/>
+    </linearGradient>
+  </defs>
+  <rect x="6.25" y="3.25" width="11.5" height="17.5" rx="1.6" fill="url(#yellowCardFill)" stroke="url(#yellowCardEdge)" stroke-width="1.1"/>
+  <rect x="7.35" y="4.35" width="9.3" height="15.3" rx="1.1" fill="none" stroke="#ffffff42" stroke-width="0.75"/>
+</svg>

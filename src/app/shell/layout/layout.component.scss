@@ -1,0 +1,144 @@
+$sidebar-width: 240px;
+$sidebar-collapsed-width: 64px;
+$mobile-breakpoint: 960px;
+
+.layout {
+  display: grid;
+  grid-template-columns: $sidebar-width 1fr;
+  min-height: 100vh;
+  background: var(--color-app-bg);
+  transition: grid-template-columns 180ms ease;
+
+  &--collapsed {
+    grid-template-columns: $sidebar-collapsed-width 1fr;
+  }
+
+  &--org {
+    grid-template-columns: 1fr;
+  }
+
+  &__skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-150%);
+    transition: transform 120ms ease;
+
+    &:focus {
+      transform: translateY(0);
+      outline: 2px solid var(--color-on-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__sidebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    z-index: 20;
+  }
+
+  &__content {
+    padding: 24px 32px;
+    overflow-x: auto;
+    min-width: 0;
+    background: var(--color-app-bg);
+
+    &--org {
+      padding: 0;
+      overflow-x: hidden;
+      background: var(--color-app-bg);
+    }
+
+    &--sports {
+      overflow-x: visible;
+    }
+  }
+
+  &__menu-toggle {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    .material-symbols-outlined {
+      font-size: 22px;
+      line-height: 1;
+    }
+  }
+
+  &__backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    z-index: 15;
+  }
+
+  @media (max-width: $mobile-breakpoint) {
+    grid-template-columns: 1fr;
+
+    &--collapsed {
+      grid-template-columns: 1fr;
+    }
+
+    &__menu-toggle {
+      display: inline-flex;
+    }
+
+    &__sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: min(280px, 84vw);
+      transform: translateX(-100%);
+      transition: transform 220ms ease;
+      z-index: 30;
+    }
+
+    &__content {
+      padding: 64px 16px 24px;
+    }
+
+    &--open {
+      .layout__sidebar {
+        transform: translateX(0);
+      }
+
+      .layout__backdrop {
+        display: block;
+      }
+    }
+  }
+}

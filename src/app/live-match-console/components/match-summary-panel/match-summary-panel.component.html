@@ -1,0 +1,238 @@
+<section
+  class="match-summary"
+  [class.match-summary--logger]="isActive('logger')"
+  aria-label="Match summary"
+>
+  <header class="match-summary__header">
+    <div class="match-summary__league">
+      <div class="match-summary__league-copy">
+        <p class="match-summary__title">{{ summary().leagueName }}</p>
+        <p class="match-summary__subtitle">{{ summary().season }}</p>
+      </div>
+    </div>
+  </header>
+
+  <article class="match-summary__hero" aria-label="Match overview">
+    <button
+      type="button"
+      class="match-summary__side match-summary__side--home match-summary__side-button"
+      (click)="homeTeamClick.emit()"
+      aria-label="Open home roster"
+    >
+      <div class="match-summary__crest" [style.boxShadow]="'0 0 0 1px ' + summary().homeClub.accentColor">
+        @if (summary().homeClub.crestUrl) {
+          <img
+            [src]="summary().homeClub.crestUrl"
+            [alt]="summary().homeClub.name"
+            loading="lazy"
+          />
+        } @else {
+          <span>{{ summary().homeClub.crestText }}</span>
+        }
+      </div>
+      <div class="match-summary__team-name">{{ summary().homeClub.name }}</div>
+    </button>
+
+    <div class="match-summary__scoreboard">
+      <div class="match-summary__score">{{ summary().homeScore }} - {{ summary().awayScore }}</div>
+      <div class="match-summary__minute">{{ summary().minute }}'</div>
+    </div>
+
+    <button
+      type="button"
+      class="match-summary__side match-summary__side--away match-summary__side-button"
+      (click)="awayTeamClick.emit()"
+      aria-label="Open away roster"
+    >
+      <div class="match-summary__crest" [style.boxShadow]="'0 0 0 1px ' + summary().awayClub.accentColor">
+        @if (summary().awayClub.crestUrl) {
+          <img
+            [src]="summary().awayClub.crestUrl"
+            [alt]="summary().awayClub.name"
+            loading="lazy"
+          />
+        } @else {
+          <span>{{ summary().awayClub.crestText }}</span>
+        }
+      </div>
+      <div class="match-summary__team-name">{{ summary().awayClub.name }}</div>
+    </button>
+  </article>
+
+  <nav class="match-summary__tabs" aria-label="Match view tabs">
+    <button
+      type="button"
+      class="match-summary__tab"
+      [class.match-summary__tab--active]="isActive('summary')"
+      (click)="selectTab('summary')"
+    >
+      {{ 'lmc.summary' | translate }}
+    </button>
+    <button
+      type="button"
+      class="match-summary__tab"
+      [class.match-summary__tab--active]="isActive('logger')"
+      (click)="selectTab('logger')"
+    >
+      {{ 'lmc.eventLogger' | translate }}
+    </button>
+  </nav>
+
+  @if (isActive('summary')) {
+    <section class="match-summary__events" aria-label="Recent match events">
+      <div class="match-summary__events-head">
+        <span>{{ 'lmc.recentEvents' | translate }}</span>
+        <span>{{ summaryEvents().length }} {{ 'lmc.total' | translate }}</span>
+      </div>
+
+      @if (hasSummaryEvents()) {
+        <div
+          class="match-summary__events-list"
+          [class.match-summary__events-list--scrollable]="summaryEventsScrollable()"
+        >
+          @for (event of summaryEvents(); track event.id) {
+            <article
+              class="match-summary__event match-summary__event--{{ event.kind }}"
+              [class.match-summary__event--home]="event.side === 'home'"
+              [class.match-summary__event--away]="event.side === 'away'"
+              [class.match-summary__event--phase]="event.kind === 'phase'"
+            >
+              <div class="match-summary__event-minute">{{ event.minute }}'</div>
+              <div class="match-summary__event-main">
+                @if (event.kind === 'phase') {
+                  <div class="match-summary__event-phase" aria-label="Phase event">
+                    <strong>{{ event.title }}</strong>
+                  </div>
+                } @else if (event.kind === 'goal') {
+                  <div class="match-summary__event-goal match-summary__event-goal--{{ event.side }}">
+                    @if (event.side === 'home') {
+                      <div class="match-summary__event-goal-panel match-summary__event-goal-panel--home">
+                        <strong>{{ 'lmc.goal' | translate }}</strong>
+                      </div>
+                      <div class="match-summary__event-goal-score">{{ event.detail }}</div>
+                      <div class="match-summary__event-goal-spacer" aria-hidden="true"></div>
+                    } @else {
+                      <div class="match-summary__event-goal-spacer" aria-hidden="true"></div>
+                      <div class="match-summary__event-goal-score">{{ event.detail }}</div>
+                      <div class="match-summary__event-goal-panel match-summary__event-goal-panel--away">
+                        <strong>{{ 'lmc.goal' | translate }}</strong>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div
+                    class="match-summary__event-content match-summary__event-content--{{ event.kind }}"
+                    [class.match-summary__event-content--home]="event.side === 'home'"
+                    [class.match-summary__event-content--away]="event.side === 'away'"
+                  >
+                    @if (event.kind === 'card') {
+                      @if (event.side === 'home') {
+                        <div class="match-summary__event-slot match-summary__event-slot--left">
+                          <span
+                            class="match-summary__event-card-icon"
+                            [class.match-summary__event-card-icon--red]="event.cardType === 'red'"
+                            [title]="event.cardType === 'yellow' ? 'Yellow Card' : 'Red Card'"
+                            [attr.aria-label]="event.cardType === 'yellow' ? 'Yellow Card' : 'Red Card'"
+                          ></span>
+                        </div>
+                        <div class="match-summary__event-body match-summary__event-body--card">
+                          <strong>{{ event.title }}</strong>
+                          <span>{{ event.detail }}</span>
+                        </div>
+                        <div class="match-summary__event-slot match-summary__event-slot--right" aria-hidden="true"></div>
+                      } @else {
+                        <div class="match-summary__event-slot match-summary__event-slot--left" aria-hidden="true"></div>
+                        <div class="match-summary__event-body match-summary__event-body--card">
+                          <strong>{{ event.title }}</strong>
+                          <span>{{ event.detail }}</span>
+                        </div>
+                        <div class="match-summary__event-slot match-summary__event-slot--right">
+                          <span
+                            class="match-summary__event-card-icon"
+                            [class.match-summary__event-card-icon--red]="event.cardType === 'red'"
+                            [title]="event.cardType === 'yellow' ? 'Yellow Card' : 'Red Card'"
+                            [attr.aria-label]="event.cardType === 'yellow' ? 'Yellow Card' : 'Red Card'"
+                          ></span>
+                        </div>
+                      }
+                    } @else {
+                      <div class="match-summary__event-substitution match-summary__event-substitution--{{ event.side }}">
+                        @if (event.side === 'home') {
+                          <div class="match-summary__event-substitution-row match-summary__event-substitution-row--home">
+                            <div class="match-summary__event-substitution-name">
+                              <strong>{{ event.playerInName }}</strong>
+                            </div>
+                            <span
+                              class="match-summary__event-substitution-icon match-summary__event-substitution-icon--in"
+                              aria-hidden="true"
+                            >
+                              <span class="material-symbols-outlined">north_east</span>
+                            </span>
+                            <div aria-hidden="true"></div>
+                          </div>
+
+                          <div class="match-summary__event-substitution-row match-summary__event-substitution-row--home">
+                            <div class="match-summary__event-substitution-name">
+                              <strong>{{ event.playerOutName }}</strong>
+                            </div>
+                            <span
+                              class="match-summary__event-substitution-icon match-summary__event-substitution-icon--out"
+                              aria-hidden="true"
+                            >
+                              <span class="material-symbols-outlined">south_west</span>
+                            </span>
+                            <div aria-hidden="true"></div>
+                          </div>
+                        } @else {
+                          <div class="match-summary__event-substitution-row match-summary__event-substitution-row--away">
+                            <div aria-hidden="true"></div>
+                            <span
+                              class="match-summary__event-substitution-icon match-summary__event-substitution-icon--in"
+                              aria-hidden="true"
+                            >
+                              <span class="material-symbols-outlined">north_east</span>
+                            </span>
+                            <div class="match-summary__event-substitution-name">
+                              <strong>{{ event.playerInName }}</strong>
+                            </div>
+                          </div>
+
+                          <div class="match-summary__event-substitution-row match-summary__event-substitution-row--away">
+                            <div aria-hidden="true"></div>
+                            <span
+                              class="match-summary__event-substitution-icon match-summary__event-substitution-icon--out"
+                              aria-hidden="true"
+                            >
+                              <span class="material-symbols-outlined">south_west</span>
+                            </span>
+                            <div class="match-summary__event-substitution-name">
+                              <strong>{{ event.playerOutName }}</strong>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="match-summary__empty">{{ 'lmc.noEvents' | translate }}</div>
+      }
+    </section>
+  } @else {
+    <section class="match-summary__logger-console" aria-label="Event logger console">
+      @for (board of loggerBoards(); track board.side) {
+        <app-team-board
+          [board]="board"
+          [isMatchLive]="eventsEnabled()"
+          (removeCard)="emitRemoveCard($event.side, $event.cardId)"
+          (removeSubstitution)="emitRemoveSubstitution($event.side, $event.substitutionId)"
+          (adjustStat)="emitAdjustStat($event.side, $event.stat, $event.delta)"
+        />
+      }
+    </section>
+  }
+</section>

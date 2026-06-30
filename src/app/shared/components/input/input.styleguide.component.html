@@ -1,0 +1,58 @@
+<section class="input-styleguide">
+  <h2 class="text-headline-large">Input</h2>
+
+  <!-- Default State -->
+  <div class="input-styleguide__subsection">
+    <h3 class="text-headline-small">Default State</h3>
+    <div class="input-styleguide__demo">
+      <app-input 
+        [(value)]="inputValue"
+        placeholder="Placeholder" 
+        state="default">
+      </app-input>
+    </div>
+    <pre class="input-styleguide__code"><code [innerText]="basicCode"></code></pre>
+  </div>
+
+  <!-- Success State -->
+  <div class="input-styleguide__subsection">
+    <h3 class="text-headline-small">Success State</h3>
+    <div class="input-styleguide__demo">
+      <app-input 
+        [(value)]="inputValue"
+        placeholder="Placeholder" 
+        state="success"
+        helperText="Hint">
+      </app-input>
+    </div>
+    <pre class="input-styleguide__code"><code [innerText]="successCode"></code></pre>
+  </div>
+
+  <!-- Error State -->
+  <div class="input-styleguide__subsection">
+    <h3 class="text-headline-small">Error State</h3>
+    <div class="input-styleguide__demo">
+      <app-input 
+        [(value)]="inputValue"
+        placeholder="Placeholder" 
+        state="error"
+        helperText="Hint">
+      </app-input>
+    </div>
+    <pre class="input-styleguide__code"><code [innerText]="errorCode"></code></pre>
+  </div>
+
+  <!-- Disabled State -->
+  <div class="input-styleguide__subsection">
+    <h3 class="text-headline-small">Disabled State</h3>
+    <div class="input-styleguide__demo">
+      <app-input 
+        [(value)]="inputValue"
+        placeholder="This input is disabled" 
+        [disabled]="true"
+        helperText="This input cannot be edited">
+      </app-input>
+    </div>
+    <pre class="input-styleguide__code"><code [innerText]="disabledCode"></code></pre>
+  </div>
+</section>

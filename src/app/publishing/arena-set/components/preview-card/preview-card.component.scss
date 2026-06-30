@@ -1,0 +1,867 @@
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 10px;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+  container-type: inline-size;
+
+  &--selected {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__selection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__checkbox {
+    accent-color: #ffd000;
+    cursor: pointer;
+    width: 14px;
+    height: 14px;
+  }
+
+  &__aspect-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  &__format-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  &__btn-bg {
+    background: var(--color-surface);
+    color: var(--color-text-subtle);
+    border: 1px solid var(--color-border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  &__btn-expand {
+    background: transparent;
+    border: none;
+    color: var(--color-text-subtle);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: color 120ms ease, background 120ms ease;
+
+    &:hover {
+      color: var(--color-accent);
+      background: var(--color-hover);
+    }
+  }
+
+  &__canvas-wrapper {
+    width: 100%;
+    position: relative;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+
+    &.ratio-9-16 { aspect-ratio: 9 / 16; font-size: clamp(8px, 6.4cqw, 24px); }
+    &.ratio-1-1  { aspect-ratio: 1 / 1;  font-size: clamp(7px, 5cqw, 18px); }
+    &.ratio-3-4  { aspect-ratio: 3 / 4;  font-size: clamp(7.5px, 5.5cqw, 20px); }
+    &.ratio-16-9 { aspect-ratio: 16 / 9; font-size: clamp(5.5px, 3.8cqw, 14px); }
+  }
+
+  // The overlay was designed for 9:16 Story proportions. At constrained
+  // aspect ratios it needs tighter padding, smaller badges, and reduced
+  // font sizes so schedule + body + sponsor still fit without clipping.
+  &__canvas-wrapper.ratio-1-1 {
+    .preview-card__overlay { padding: 3% 5% 3%; }
+    .preview-card__team-badge { width: 3.273em; height: 3.273em; }
+    .preview-card__event { font-size: 0.9em; }
+    .preview-card__schedule { padding: 2px 7px; font-size: 0.6em; }
+    .preview-card__body { font-size: 0.5em; max-width: 95%; line-height: 1.2; }
+    .preview-card__sponsor { width: 2.909em; height: 1.091em; margin-top: 1px; }
+    .preview-card__bottom { gap: 0.182em; }
+    .preview-card__middle { gap: 0.364em; }
+
+    // Tournament adaptations
+    .preview-card__tournament { gap: 0.5em; }
+    .preview-card__tournament-title { font-size: 0.9em; }
+    .preview-card__tourney-section-title { font-size: 0.44em; margin-bottom: 0.4em; }
+    .preview-card__tourney-clubs-grid { grid-template-columns: repeat(4, 1fr); gap: 0.4em; }
+    .preview-card__tourney-club-badge { width: 2.1em; height: 2.1em; }
+    .preview-card__tourney-groups { max-height: 9em; gap: 0.5em; }
+    .preview-card__tourney-group-table-wrapper { padding: 0.4em 0.5em; }
+    .preview-card__tourney-bracket-list { max-height: 9em; gap: 0.4em; }
+    .preview-card__tourney-bracket-match { padding: 0.35em 0.5em; }
+    .preview-card__bracket-team { font-size: 0.44em; }
+  }
+
+  &__canvas-wrapper.ratio-3-4 {
+    .preview-card__overlay { padding: 4% 6%; }
+    .preview-card__team-badge { width: 3.667em; height: 3.667em; }
+    .preview-card__event { font-size: 0.95em; }
+    .preview-card__middle { gap: 0.5em; }
+
+    // Tournament adaptations
+    .preview-card__tournament { gap: 0.6em; }
+    .preview-card__tournament-title { font-size: 1.1em; }
+    .preview-card__tourney-section-title { font-size: 0.48em; margin-bottom: 0.5em; }
+    .preview-card__tourney-clubs-grid { grid-template-columns: repeat(3, 1fr); }
+    .preview-card__tourney-groups { max-height: 11em; }
+    .preview-card__tourney-bracket-list { max-height: 11em; }
+  }
+
+  &__canvas-wrapper.ratio-16-9 {
+    .preview-card__overlay { padding: 2% 4%; }
+    .preview-card__team-badge { width: 2.8em; height: 2.8em; }
+    .preview-card__team-name { font-size: 0.65em; }
+    .preview-card__event { font-size: 0.85em; }
+    .preview-card__schedule { padding: 2px 6px; font-size: 0.6em; }
+    .preview-card__body { font-size: 0.5em; max-width: 70%; }
+    .preview-card__sponsor { width: 3em; height: 1.1em; }
+    .preview-card__bottom { gap: 0.15em; }
+    .preview-card__middle { gap: 0.3em; }
+    .preview-card__teams { gap: 0.5em; }
+    .preview-card__league-logo { width: 1.8em; height: 1.8em; }
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    background-size: cover !important;
+    background-position: center !important;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    // A three-row grid (top / middle / bottom) where each zone owns its own
+    // track. Unlike flex space-between, the rows cannot overlap each other, so
+    // when content is taller than the card (the shorter aspect ratios) the
+    // middle clips instead of colliding with the header and footer.
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: 5% 6%;
+    color: #fff;
+    // Keep a light scrim through the middle (not fully transparent) so the
+    // title and league text stay legible over busy parts of the background
+    // photo, such as a ball sitting behind the text.
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(0, 0, 0, 0.28) 32%,
+      rgba(0, 0, 0, 0.28) 60%,
+      rgba(0, 0, 0, 0.8) 100%
+    );
+  }
+
+  // --- Top zone ---
+  &__top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    gap: 0.571em;
+    z-index: 10;
+  }
+
+  &__top-left {
+    display: flex;
+    align-items: center;
+    gap: 0.571em;
+    justify-self: start;
+  }
+
+  &__top-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+  }
+
+  &__header-pill {
+    justify-self: start;
+    font-size: 0.62em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.9;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+
+    &--accent {
+      color: var(--color-accent);
+      justify-self: end;
+    }
+
+    &--empty {
+      visibility: hidden;
+    }
+  }
+
+  &__league {
+    justify-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.214em;
+    text-align: center;
+  }
+
+  &__league-logo {
+    width: 2.143em;
+    height: 2.143em;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  &__league-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+  }
+
+  &__league-name {
+    font-size: 0.55em;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  &__league-division {
+    font-size: 0.5em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+    margin-top: 2px;
+  }
+
+  // --- Middle zone ---
+  &__middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75em;
+    text-align: center;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__event {
+    margin: 0;
+    font-size: 1em;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    max-width: 95%;
+    // Cap long titles so they can't grow the middle zone and collide with the
+    // team badges in the shorter aspect ratios.
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__teams {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.857em;
+    width: 100%;
+  }
+
+  &__team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.571em;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__team-badge {
+    width: 4.286em;
+    height: 4.286em;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.08);
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+
+    span {
+      font-size: 1.1em;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  &__team-name {
+    font-size: 0.7em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+
+  &__vs {
+    font-size: 0.9em;
+    font-weight: 900;
+    font-style: italic;
+    color: var(--color-accent);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    flex-shrink: 0;
+  }
+
+  // --- Bottom zone ---
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.571em;
+    text-align: center;
+    z-index: 10;
+  }
+
+  &__schedule {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.286em 0.857em;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    font-size: 0.7em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__sep {
+    color: var(--color-accent);
+  }
+
+  &__tz {
+    opacity: 0.75;
+    font-weight: 600;
+  }
+
+  &__body {
+    margin: 0;
+    font-size: 0.55em;
+    font-weight: 600;
+    opacity: 0.85;
+    line-height: 1.3;
+    max-width: 90%;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  &__sponsor {
+    width: 4.286em;
+    height: 1.571em;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.95;
+  }
+
+  // --- QR: occupies the top-left slot of the top grid when uploaded ---
+  &__qr {
+    justify-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.214em;
+    background: #000000;
+    padding: 0.357em 0.429em;
+    border-radius: 0.429em;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  &__qr-img {
+    width: 1.8em;
+    height: 1.8em;
+    background-color: #fff;
+    background-size: cover;
+    background-position: center;
+    border-radius: 0.214em;
+    padding: 0.071em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  &__qr-label {
+    font-size: 0.38em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    max-width: 4.8em;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  // --- Platforms + Publish button (chrome below the canvas) ---
+  &__platforms {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 8px;
+  }
+
+  &__platform {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__btn-publish {
+    width: 100%;
+    background-color: var(--color-primary);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter 0.2s;
+
+    &:hover { filter: brightness(1.1); }
+  }
+
+  // --- Tournament Template Styling ---
+  &__tournament {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8em;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__tournament-title {
+    margin: 0;
+    font-size: 1.2em;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    letter-spacing: 0.05em;
+    text-align: center;
+    max-width: 95%;
+    padding-bottom: 0.32em;
+    // Centred accent rule under the title, painted as a background so it works
+    // with the -webkit-box line clamp without an extra element.
+    background-image: linear-gradient(var(--color-accent), var(--color-accent));
+    background-size: 1.7em 0.12em;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__tourney-section-title {
+    font-size: 0.46em;
+    font-weight: 800;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.7em;
+    display: inline-block;
+    text-align: center;
+    padding: 0.32em 0.95em;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    text-shadow: none;
+  }
+
+  &__tourney-overview,
+  &__tourney-standings,
+  &__tourney-bracket {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  // The overview roster reads as a single composed block (matching the frosted
+  // group tables in the standings layout) instead of badges floating loose on
+  // the pitch.
+  &__tourney-overview {
+    gap: 0.5em;
+    max-width: 94%;
+    padding: 0.9em 0.85em 1em;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.85em;
+    backdrop-filter: blur(5px);
+  }
+
+  // The roster must fit fully inside the poster (it gets exported as an image),
+  // so it never scrolls: the column count is fixed per aspect ratio below and
+  // the rows centre in the available space.
+  &__tourney-clubs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3.4em, 1fr));
+    gap: 0.55em 0.4em;
+    width: 100%;
+    justify-content: center;
+    align-content: center;
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  &__tourney-club {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+    text-align: center;
+  }
+
+  &__tourney-club-badge {
+    width: 2.7em;
+    height: 2.7em;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.06);
+    background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02));
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 0.14em color-mix(in srgb, var(--color-accent) 32%, transparent);
+
+    span {
+      font-size: 0.85em;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  &__tourney-club-name {
+    font-size: 0.45em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: 7em;
+    line-height: 1.15;
+    text-align: center;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  &__tourney-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    width: 100%;
+    max-height: 13.5em;
+    overflow-y: auto;
+    padding-right: 2px;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+  }
+
+  &__tourney-group-table-wrapper {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.5em 0.65em;
+    backdrop-filter: blur(4px);
+  }
+
+  &__tourney-group-title {
+    margin: 0 0 0.4em;
+    padding: 0 0 0.2em 0.5em;
+    font-size: 0.6em;
+    font-weight: 800;
+    color: #fff;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-left: 0.18em solid var(--color-accent);
+  }
+
+  &__tourney-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.45em;
+
+    th, td {
+      padding: 0.3em 0.25em;
+      text-align: center;
+    }
+
+    th {
+      color: rgba(255, 255, 255, 0.5);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      text-transform: uppercase;
+      font-size: 0.9em;
+    }
+
+    td {
+      color: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    // Highlight the group leader so the table has a focal point.
+    tbody tr:first-child td {
+      background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    }
+    tbody tr:first-child .preview-card__td-pos {
+      color: var(--color-accent);
+      font-weight: 800;
+    }
+  }
+
+  &__th-pos, &__td-pos {
+    width: 1.2em;
+    text-align: left;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+  }
+
+  &__th-team, &__td-team {
+    text-align: left;
+    font-weight: 600;
+    max-width: 8em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__td-team-name {
+    font-weight: 600;
+  }
+
+  &__td-num {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+
+    &--pos { color: #2cd46e; font-weight: 600; }
+    &--neg { color: var(--color-danger); font-weight: 600; }
+    &--pts { font-weight: 800; color: var(--color-accent); }
+  }
+
+  &__tourney-bracket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    width: 100%;
+    max-height: 13.5em;
+    overflow-y: auto;
+    padding-right: 2px;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+  }
+
+  &__tourney-bracket-match {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 0.45em 0.6em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+
+    &--played {
+      background: rgba(0, 0, 0, 0.55);
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.1);
+      border-left: 0.18em solid var(--color-accent);
+    }
+  }
+
+  &__bracket-round-tag {
+    font-size: 0.38em;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    letter-spacing: 0.04em;
+    text-align: left;
+    margin-bottom: 2px;
+    opacity: 0.85;
+  }
+
+  &__bracket-team {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.48em;
+    color: rgba(255, 255, 255, 0.7);
+
+    &--winner {
+      color: #fff;
+      font-weight: 700;
+      .preview-card__bracket-score {
+        color: var(--color-accent);
+        font-weight: 800;
+      }
+    }
+  }
+
+  &__bracket-team-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 14em;
+  }
+
+  &__bracket-score {
+    font-weight: 700;
+    margin-left: 0.5em;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  &__tourney-empty,
+  &__tourney-empty-bracket {
+    font-size: 0.55em;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 2em;
+    text-align: center;
+  }
+
+  // --- Landscape Specific Adaptations for Tournament ---
+  &__canvas-wrapper.ratio-16-9 {
+    .preview-card__tournament {
+      gap: 0.4em;
+    }
+    
+    .preview-card__tournament-title {
+      font-size: 1em;
+    }
+
+    .preview-card__tourney-section-title {
+      font-size: 0.45em;
+      margin-bottom: 0.3em;
+    }
+
+    .preview-card__tourney-clubs-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35em 0.4em;
+    }
+    
+    .preview-card__tourney-club-badge {
+      width: 2em;
+      height: 2em;
+    }
+
+    .preview-card__tourney-groups {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 0.5em;
+      max-height: 8.5em;
+    }
+
+    .preview-card__tourney-group-table-wrapper {
+      flex: 1;
+      min-width: 0;
+      padding: 0.35em 0.5em;
+    }
+
+    .preview-card__tourney-bracket-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4em;
+      max-height: 8.5em;
+    }
+
+    .preview-card__bracket-team-name {
+      max-width: 10em;
+    }
+  }
+
+  // --- Story Specific Adaptations for Tournament ---
+  &__canvas-wrapper.ratio-9-16 {
+    .preview-card__tourney-clubs-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .preview-card__tourney-groups {
+      max-height: 20em;
+    }
+
+    .preview-card__tourney-bracket-list {
+      max-height: 20em;
+    }
+  }
+}

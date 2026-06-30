@@ -1,0 +1,176 @@
+<section class="participant-detail">
+  @if (participant(); as p) {
+    @if (header(); as h) {
+      <app-entity-header
+        [data]="h"
+        (edit)="editOpen.set(true)"
+        (toggleOnboarded)="onToggleOnboarded()"
+      />
+    }
+
+    @if (pendingDelete(); as pd) {
+      <app-confirm-dialog
+        [data]="pd.data"
+        (confirmed)="confirmDelete()"
+        (cancelled)="pendingDelete.set(null)"
+      />
+    }
+
+    @if (editOpen() && participantInitial()) {
+      <app-add-entity-dialog
+        kind="participant"
+        mode="edit"
+        [initial]="participantInitial()"
+        (submitted)="onEditParticipant($event)"
+        (closed)="editOpen.set(false)"
+      />
+    }
+
+    @if (bulkOpen()) {
+      <app-bulk-import-dialog
+        kind="member"
+        (imported)="onBulkImport($event)"
+        (closed)="bulkOpen.set(false)"
+      />
+    }
+
+    @if (editingMemberInitial(); as init) {
+      <app-add-entity-dialog
+        kind="member"
+        mode="edit"
+        [initial]="init"
+        (submitted)="onSubmitMemberEdit($event)"
+        (closed)="editingMemberId.set(null)"
+      />
+    }
+
+    @if (p.competesIn.length > 0) {
+      <div class="participant-detail__competes">
+        <span class="participant-detail__competes-label">{{ 'sports.competesIn' | translate }}</span>
+        <div class="participant-detail__competes-pills">
+          @for (entry of p.competesIn; track entry.id) {
+            <span class="participant-detail__pill">{{ entry.name }}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <app-section-header
+      [title]="'sports.section.members' | translate"
+      [actionLabel]="'sports.action.addMembers' | translate"
+      [bulkLabel]="'sports.action.bulkImport' | translate"
+      [onboardedCount]="p.members.length"
+      [totalCount]="p.members.length"
+      (action)="dialogOpen.set(true)"
+      (bulk)="bulkOpen.set(true)"
+    />
+
+    @if (dialogOpen()) {
+      <app-add-entity-dialog
+        kind="member"
+        (submitted)="onAdd($event)"
+        (closed)="dialogOpen.set(false)"
+      />
+    }
+
+    @if (p.members.length > 0) {
+      <input
+        class="participant-detail__search"
+        type="search"
+        [placeholder]="'sports.searchMembers' | translate"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+      <div class="participant-detail__status-tabs" role="tablist" [attr.aria-label]="'sports.filterByStatus' | translate">
+        <button
+          class="participant-detail__status-tab"
+          [class.participant-detail__status-tab--active]="statusFilter() === 'all'"
+          (click)="statusFilter.set('all')"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'all'"
+          id="tab-all"
+        >{{ 'sports.status.all' | translate }} <span class="participant-detail__status-tab-count">{{ p.members.length }}</span></button>
+        <button
+          class="participant-detail__status-tab participant-detail__status-tab--indicator-active"
+          [class.participant-detail__status-tab--active]="statusFilter() === 'active'"
+          (click)="statusFilter.set('active')"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'active'"
+          id="tab-active"
+        >{{ 'sports.status.active' | translate }} <span class="participant-detail__status-tab-count">{{ activeMemberCount() }}</span></button>
+        <button
+          class="participant-detail__status-tab participant-detail__status-tab--indicator-inactive"
+          [class.participant-detail__status-tab--active]="statusFilter() === 'inactive'"
+          (click)="statusFilter.set('inactive')"
+          role="tab"
+          [attr.aria-selected]="statusFilter() === 'inactive'"
+          id="tab-inactive"
+        >{{ 'sports.status.inactive' | translate }} <span class="participant-detail__status-tab-count">{{ inactiveMemberCount() }}</span></button>
+      </div>
+    }
+
+
+    <div class="participant-detail__grid">
+      @for (m of filteredMembers(); track m.id) {
+        <article class="member-card" [class.member-card--inactive]="!m.isActive">
+          <span class="member-card__actions">
+            <button
+              type="button"
+              class="member-card__icon-btn"
+              (click)="onEditMember(m)"
+              [attr.aria-label]="('common.edit' | translate) + ' ' + m.name"
+              [attr.title]="'common.edit' | translate"
+            >
+              <app-sports-icon name="edit" />
+            </button>
+            <button
+              type="button"
+              class="member-card__icon-btn"
+              (click)="onToggleMemberActive(m)"
+              [attr.aria-label]="(m.isActive ? ('sports.deactivate' | translate) : ('sports.activate' | translate)) + ' ' + m.name"
+              [title]="m.isActive ? ('sports.markInactive' | translate) : ('sports.markActive' | translate)"
+            >
+              <app-sports-icon [name]="m.isActive ? 'person_off' : 'person_check'" />
+            </button>
+            <button
+              type="button"
+              class="member-card__icon-btn member-card__icon-btn--danger"
+              (click)="onDeleteMember(m)"
+              [attr.aria-label]="('common.delete' | translate) + ' ' + m.name"
+              [attr.title]="'common.delete' | translate"
+            >
+              <app-sports-icon name="delete" />
+            </button>
+          </span>
+          <div class="member-card__photo">
+            @if (m.photo) {
+              <img [src]="m.photo" [alt]="m.name" />
+            } @else {
+              <span class="member-card__photo-fallback">{{ m.name.charAt(0) }}</span>
+            }
+            <span class="member-card__number">{{ m.number }}</span>
+          </div>
+          <div class="member-card__body">
+            <span class="member-card__name">{{ m.name }}</span>
+            <span class="member-card__role">{{ m.role }}</span>
+            <span
+              class="member-card__status-badge"
+              [class.member-card__status-badge--active]="m.isActive"
+              [class.member-card__status-badge--inactive]="!m.isActive"
+            >{{ m.isActive ? ('sports.status.active' | translate) : ('sports.status.inactive' | translate) }}</span>
+          </div>
+        </article>
+      } @empty {
+        <div class="participant-detail__empty">
+          @if (query().trim().length > 0) {
+            {{ 'sports.empty.membersSearch' | translate }} "{{ query() }}".
+          } @else {
+            {{ 'sports.empty.members' | translate }}
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="participant-detail__empty">{{ 'sports.notFound.participant' | translate }}</div>
+  }
+</section>

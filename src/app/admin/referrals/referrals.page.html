@@ -1,0 +1,49 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Referrals</h1>
+      <p class="admin-page__subtitle">Referral codes issued to users and the credits owed against them.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Codes</span><span class="admin-page__metric-value">{{ totals().codes }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Referrals</span><span class="admin-page__metric-value">{{ totals().referrals }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Payable</span><span class="admin-page__metric-value">{{ totals().payableCredits }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Paid out</span><span class="admin-page__metric-value">{{ totals().paidCredits }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input class="admin-page__search" type="search" placeholder="Search by code or referrer" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+  </div>
+
+  <div class="admin-page__table referrals__table">
+    <div class="admin-page__row admin-page__row--head referrals__row">
+      <span>Code</span>
+      <span>Referrer</span>
+      <span>Referrals</span>
+      <span>Credits</span>
+      <span>Created</span>
+      <span>Status</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row referrals__row">
+        <span class="admin-page__cell-strong referrals__code">{{ row.code }}</span>
+        <span>{{ row.referrer }}</span>
+        <span>{{ row.referredCount }}</span>
+        <span>{{ row.rewardCredits }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.createdAt) }}</span>
+        <span><span class="admin-page__pill" [class]="statusPillModifier(row.rewardStatus)">{{ row.rewardStatus }}</span></span>
+        <span>
+          @if (row.rewardStatus === 'PAYABLE') {
+            <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="payOut(row.id)">Pay out</button>
+          } @else {
+            <span class="admin-page__cell-muted">—</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No referral codes match the current filter.</div>
+    }
+  </div>
+</section>

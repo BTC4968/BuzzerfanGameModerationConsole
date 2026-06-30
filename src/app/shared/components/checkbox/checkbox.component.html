@@ -1,0 +1,19 @@
+<button
+  type="button"
+  class="checkbox"
+  [class.checkbox--checked]="checked()"
+  [class.checkbox--disabled]="disabled()"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? label()"
+  (click)="toggle()"
+>
+  <span class="checkbox__box">
+    @if (checked()) {
+        <span class="material-symbols-outlined">check</span>
+    }
+  </span>
+
+  @if (label()) {
+        <span class="checkbox__label">{{ label() }}</span>
+  }
+</button>

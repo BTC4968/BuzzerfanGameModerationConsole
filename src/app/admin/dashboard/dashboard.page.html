@@ -1,0 +1,39 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Dashboard</h1>
+      <p class="admin-page__subtitle">Snapshot of moderation and publishing activity across the platform.</p>
+    </div>
+  </header>
+
+  <div class="dashboard__kpis">
+    @for (tile of tiles(); track trackByLabel($index, tile)) {
+      <div class="dashboard__kpi">
+        <span class="dashboard__kpi-label">{{ tile.label }}</span>
+        <span class="dashboard__kpi-value">{{ tile.value }}</span>
+        <span
+          class="dashboard__kpi-delta"
+          [class.dashboard__kpi-delta--up]="tile.trend === 'up'"
+          [class.dashboard__kpi-delta--down]="tile.trend === 'down'"
+        >{{ tile.delta }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="dashboard__activity">
+    <header class="dashboard__activity-head">
+      <h2 class="dashboard__section-title">Recent activity</h2>
+      <span class="admin-page__cell-muted">{{ recentCount() }} events</span>
+    </header>
+    <ul class="dashboard__activity-list">
+      @for (row of activity(); track trackById($index, row)) {
+        <li class="dashboard__activity-row">
+          <span class="admin-page__pill dashboard__activity-kind">{{ kindLabel(row.kind) }}</span>
+          <span class="dashboard__activity-title">{{ row.title }}</span>
+          <span class="admin-page__cell-muted">{{ row.actor }}</span>
+          <span class="admin-page__cell-muted">{{ formatDate(row.at) }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

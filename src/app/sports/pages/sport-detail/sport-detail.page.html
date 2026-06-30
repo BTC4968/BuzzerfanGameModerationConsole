@@ -1,0 +1,114 @@
+<section class="sport-detail">
+  @if (sport(); as s) {
+    @if (header(); as h) {
+      <app-entity-header
+        [data]="h"
+        (edit)="editOpen.set(true)"
+        (toggleOnboarded)="onToggleOnboarded()"
+      />
+    }
+
+    @if (pendingDelete(); as pd) {
+      <app-confirm-dialog
+        [data]="pd.data"
+        (confirmed)="confirmDelete()"
+        (cancelled)="pendingDelete.set(null)"
+      />
+    }
+
+    @if (editOpen() && sportInitial()) {
+      <app-add-entity-dialog
+        kind="sport"
+        mode="edit"
+        [initial]="sportInitial()"
+        (submitted)="onEditSport($event)"
+        (closed)="editOpen.set(false)"
+      />
+    }
+
+    @if (bulkOpen()) {
+      <app-bulk-import-dialog
+        kind="body"
+        (imported)="onBulkImport($event)"
+        (closed)="bulkOpen.set(false)"
+      />
+    }
+
+    @if (editingBodyInitial(); as init) {
+      <app-add-entity-dialog
+        kind="body"
+        mode="edit"
+        [initial]="init"
+        (submitted)="onSubmitBodyEdit($event)"
+        (closed)="editingBodyId.set(null)"
+      />
+    }
+
+    <div class="sport-detail__kpis">
+      <app-kpi-tile [label]="'sports.kpi.governingBodies' | translate" [value]="stats().bodies" />
+      <app-kpi-tile [label]="'sports.kpi.organisations' | translate" [value]="stats().orgs" />
+      <app-kpi-tile [label]="'sports.kpi.participants' | translate" [value]="stats().participants" />
+    </div>
+
+    <app-section-header
+      [title]="'sports.section.mainEntities' | translate"
+      [actionLabel]="'sports.action.addBody' | translate"
+      (action)="dialogOpen.set(true)"
+    />
+
+    @if (dialogOpen()) {
+      <app-add-entity-dialog
+        kind="body"
+        (submitted)="onAdd($event)"
+        (closed)="dialogOpen.set(false)"
+      />
+    }
+
+    <div class="sport-detail__table">
+      <div class="sport-detail__row sport-detail__row--head">
+        <span>{{ 'sports.col.mainEntities' | translate }}</span>
+        <span>{{ 'sports.col.organisations' | translate }}</span>
+        <span>{{ 'sports.col.participants' | translate }}</span>
+        <span>{{ 'sports.col.actions' | translate }}</span>
+      </div>
+      @for (body of s.governingBodies; track body.id) {
+        <a class="sport-detail__row sport-detail__row--link" [routerLink]="['/sports', s.id, body.id]">
+          <span class="sport-detail__name">
+            {{ body.name }}
+            <app-onboarded-badge
+              class="sport-detail__status"
+              [onboarded]="body.onboarded"
+              (click)="$event.preventDefault(); $event.stopPropagation(); onToggleBody(body)"
+            />
+          </span>
+          <span>{{ body.organisations.length }}</span>
+          <span>-</span>
+          <span class="sport-detail__actions">
+            <button
+              type="button"
+              class="sport-detail__icon-btn"
+              (click)="$event.preventDefault(); $event.stopPropagation(); onEditBody(body)"
+              [attr.aria-label]="('common.edit' | translate) + ' ' + body.name"
+              [attr.title]="'common.edit' | translate"
+            >
+              <app-sports-icon name="edit" />
+            </button>
+            <button
+              type="button"
+              class="sport-detail__icon-btn sport-detail__icon-btn--danger"
+              (click)="$event.preventDefault(); $event.stopPropagation(); onDelete(body)"
+              [attr.aria-label]="('common.delete' | translate) + ' ' + body.name"
+              [attr.title]="'common.delete' | translate"
+            >
+              <app-sports-icon name="delete" />
+            </button>
+          </span>
+        </a>
+      } @empty {
+        <div class="sport-detail__empty">{{ 'sports.empty.bodies' | translate }}</div>
+      }
+    </div>
+  } @else {
+    <div class="sport-detail__empty">{{ 'sports.notFound.sport' | translate }}</div>
+  }
+</section>

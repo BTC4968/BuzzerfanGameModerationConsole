@@ -1,0 +1,56 @@
+<section class="admin-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">Users</h1>
+      <p class="admin-page__subtitle">All accounts on the platform. Moderators can suspend or ban directly from this view.</p>
+    </div>
+    <div class="admin-page__metrics">
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Total</span><span class="admin-page__metric-value">{{ counts().total }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Active</span><span class="admin-page__metric-value">{{ counts().active }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Suspended</span><span class="admin-page__metric-value">{{ counts().suspended }}</span></div>
+      <div class="admin-page__metric"><span class="admin-page__metric-label">Banned</span><span class="admin-page__metric-value">{{ counts().banned }}</span></div>
+    </div>
+  </header>
+
+  <div class="admin-page__toolbar">
+    <input class="admin-page__search" type="search" placeholder="Search by handle, email or country" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    <div class="admin-page__chips">
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="roleFilter() === 'ALL'" (click)="setRole('ALL')">All</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="roleFilter() === 'ADMIN'" (click)="setRole('ADMIN')">Admins</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="roleFilter() === 'MODERATOR'" (click)="setRole('MODERATOR')">Moderators</button>
+      <button type="button" class="admin-page__chip" [class.admin-page__chip--active]="roleFilter() === 'USER'" (click)="setRole('USER')">Users</button>
+    </div>
+  </div>
+
+  <div class="admin-page__table users__table">
+    <div class="admin-page__row admin-page__row--head users__row">
+      <span>Handle</span>
+      <span>Email</span>
+      <span>Role</span>
+      <span>Country</span>
+      <span>Last seen</span>
+      <span>Status</span>
+      <span>Actions</span>
+    </div>
+    @for (row of filtered(); track trackById($index, row)) {
+      <div class="admin-page__row users__row">
+        <span class="admin-page__cell-strong">{{ row.handle }}</span>
+        <span class="admin-page__cell-muted">{{ row.email }}</span>
+        <span><span class="admin-page__pill">{{ row.role }}</span></span>
+        <span>{{ row.country }}</span>
+        <span class="admin-page__cell-muted">{{ formatDate(row.lastSeenAt) }}</span>
+        <span><span class="admin-page__pill" [class]="statusPillModifier(row.status)">{{ row.status }}</span></span>
+        <span class="users__actions">
+          @if (row.status === 'ACTIVE') {
+            <button type="button" class="admin-page__btn" (click)="suspend(row.id)">Suspend</button>
+            <button type="button" class="admin-page__btn admin-page__btn--danger" (click)="ban(row.id)">Ban</button>
+          } @else {
+            <button type="button" class="admin-page__btn admin-page__btn--primary" (click)="reinstate(row.id)">Reinstate</button>
+          }
+        </span>
+      </div>
+    } @empty {
+      <div class="admin-page__empty">No users match the current filter.</div>
+    }
+  </div>
+</section>

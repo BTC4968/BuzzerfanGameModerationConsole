@@ -1,0 +1,289 @@
+<header class="page-header">
+  <h1 class="page-header__title">{{ 'lmc.title' | translate }}</h1>
+  <p class="page-header__subtitle">{{ 'lmc.subtitle' | translate }}</p>
+</header>
+
+<section class="live-console">
+  @let homeBoard = state.homeBoard();
+  @let awayBoard = state.awayBoard();
+  @let timelineEvents = state.timeline();
+  @let matchStatus = state.currentStatus();
+  @let timerRunning = state.isRunning();
+
+  <section class="console-shell" aria-label="Console layout preview">
+    <app-roster-rail
+      [board]="homeBoard"
+      [selectedPlayer]="selectedRosterPlayer()"
+      [drawerOpen]="useRosterDrawer() && isRosterDrawerOpen('home')"
+      [canEditEvents]="canEditEvents()"
+      (playerSelected)="selectRosterPlayer('home', $event)"
+      (selectionCleared)="clearRosterSelection()"
+      (playerAction)="openPlayerAction($event.kind, 'home', $event.player)"
+    ></app-roster-rail>
+
+    <div class="console-shell__middle">
+      <article class="hero-timer" aria-label="Match timer preview">
+        <div class="hero-timer__topline">
+          <div class="hero-timer__label">{{ 'lmc.matchTimer' | translate }}</div>
+          <div
+            class="hero-timer__status"
+            [class.hero-timer__status--ready]="state.currentStatus() === 'not_started'"
+            [class.hero-timer__status--live]="state.currentStatus() === 'live'"
+            [class.hero-timer__status--paused]="state.currentStatus() === 'halftime' || !state.isRunning() && state.currentStatus() === 'live'"
+            [class.hero-timer__status--ended]="state.currentStatus() === 'full_time'"
+          >
+            {{ state.matchStatusLabel() }}
+          </div>
+        </div>
+
+        <div class="hero-timer__content">
+          <div class="hero-timer__display">
+            @if (timerEditorOpen) {
+              <div class="hero-timer__editor">
+                <label class="hero-timer__field">
+                  <span>{{ 'lmc.min' | translate }}</span>
+                  <input
+                    class="hero-timer__time-input"
+                    type="number"
+                    min="0"
+                    [max]="timerEditMinuteMax"
+                    step="1"
+                    [value]="timerEditMinutes"
+                    (input)="onTimerEditMinutesInput($event)"
+                    (keydown.enter)="applyTimerEdit()"
+                    (keydown.escape)="cancelTimerEdit()"
+                    inputmode="numeric"
+                    aria-label="Edit match minutes"
+                    #timerMinutesInput
+                  />
+                </label>
+                <label class="hero-timer__field">
+                  <span>{{ 'lmc.sec' | translate }}</span>
+                  <input
+                    class="hero-timer__time-input"
+                    type="number"
+                    min="0"
+                    [max]="59"
+                    step="1"
+                    [value]="timerEditSeconds"
+                    (input)="onTimerEditSecondsInput($event)"
+                    (keydown.enter)="applyTimerEdit()"
+                    (keydown.escape)="cancelTimerEdit()"
+                    inputmode="numeric"
+                    aria-label="Edit match seconds"
+                  />
+                </label>
+                <div class="hero-timer__editor-actions">
+                  <button
+                    class="hero-timer__button hero-timer__button--primary"
+                    type="button"
+                    [disabled]="!canApplyTimerEdit()"
+                    (click)="applyTimerEdit()"
+                  >
+                    {{ 'lmc.apply' | translate }}
+                  </button>
+                  <button class="hero-timer__button" type="button" (click)="cancelTimerEdit()">{{ 'common.cancel' | translate }}</button>
+                </div>
+              </div>
+            } @else {
+              <button
+                class="hero-timer__display-button"
+                type="button"
+                [disabled]="state.currentStatus() !== 'live'"
+                (click)="openTimerEditor()"
+              >
+                <div class="timer-face">{{ state.timerDisplay() }}</div>
+              </button>
+            }
+            <div class="hero-timer__phase">{{ state.matchPhaseLabel() }}</div>
+          </div>
+
+          <div class="hero-timer__controls" aria-label="Timer controls preview">
+            <div class="hero-timer__primary-actions">
+              @switch (matchStatus) {
+                @case ('not_started') {
+                  <button
+                    class="hero-timer__button hero-timer__button--primary hero-timer__button--with-icon"
+                    type="button"
+                    (click)="startFirstHalf()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                    <span>{{ 'lmc.play' | translate }}</span>
+                  </button>
+                }
+                @case ('halftime') {
+                  <button
+                    class="hero-timer__button hero-timer__button--primary hero-timer__button--with-icon"
+                    type="button"
+                    (click)="startSecondHalf()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+                    <span>{{ 'lmc.start2ndHalf' | translate }}</span>
+                  </button>
+                }
+                @case ('live') {
+                  <button
+                    class="hero-timer__button hero-timer__button--primary hero-timer__button--with-icon"
+                    type="button"
+                    (click)="timerRunning ? pauseTimer() : startTimer()"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                      {{ timerRunning ? 'pause' : 'play_arrow' }}
+                    </span>
+                    <span>{{ timerRunning ? ('lmc.pause' | translate) : ('lmc.resume' | translate) }}</span>
+                  </button>
+                }
+                @case ('full_time') {
+                  <div class="hero-timer__status-pill">{{ 'lmc.matchComplete' | translate }}</div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <app-match-summary-panel
+        [summary]="summary()"
+        [events]="timelineEvents"
+        [homeBoard]="homeBoard"
+        [awayBoard]="awayBoard"
+        [eventsEnabled]="canEditEvents()"
+        [activeTab]="summaryTab()"
+        (homeTeamClick)="openRosterDrawer('home')"
+        (awayTeamClick)="openRosterDrawer('away')"
+        (activeTabChange)="summaryTab.set($event)"
+        (removeCardChange)="removeCard($event.side, $event.cardId)"
+        (removeSubstitutionChange)="removeSubstitution($event.side, $event.substitutionId)"
+        (adjustStatChange)="adjustStatByKey($event.side, $event.stat, $event.delta)"
+      />
+    </div>
+
+    @if (useRosterDrawer() && activeRosterDrawerSide()) {
+      <button
+        type="button"
+        class="roster-drawer-backdrop"
+        aria-label="Close roster drawer"
+        (click)="closeRosterDrawer()"
+      ></button>
+    }
+
+    <app-roster-rail
+      [board]="awayBoard"
+      [selectedPlayer]="selectedRosterPlayer()"
+      [drawerOpen]="useRosterDrawer() && isRosterDrawerOpen('away')"
+      [canEditEvents]="canEditEvents()"
+      (playerSelected)="selectRosterPlayer('away', $event)"
+      (selectionCleared)="clearRosterSelection()"
+      (playerAction)="openPlayerAction($event.kind, 'away', $event.player)"
+    ></app-roster-rail>
+  </section>
+
+  @if (pendingPlayerAction(); as action) {
+    <div
+      class="player-action-modal"
+      role="presentation"
+      tabindex="-1"
+      (click)="closePlayerAction()"
+      (keydown.escape)="closePlayerAction()"
+    >
+      <div
+        class="player-action-modal__panel"
+        role="dialog"
+        aria-modal="true"
+        cdkTrapFocus
+        cdkTrapFocusAutoCapture
+        [attr.aria-labelledby]="actionDialogTitleId"
+        [attr.aria-describedby]="actionDialogBodyId"
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="closePlayerAction()"
+      >
+        <header class="player-action-modal__header">
+          <div>
+            <p class="player-action-modal__eyebrow">{{ 'lmc.playerAction' | translate }}</p>
+            <h2 class="player-action-modal__title" [id]="actionDialogTitleId">{{ getActionDialogTitle() }}</h2>
+          </div>
+          <button
+            type="button"
+            class="player-action-modal__close"
+            (click)="closePlayerAction()"
+            aria-label="Close dialog"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <p class="player-action-modal__body" [id]="actionDialogBodyId">{{ getActionDialogBody() }}</p>
+
+        @if (action.kind === 'sub-out' || action.kind === 'sub-in') {
+          <div class="player-action-modal__field">
+            <span>
+              @if (action.kind === 'sub-out') {
+                {{ 'lmc.chooseSubIn' | translate }}
+              } @else {
+                {{ 'lmc.chooseSubOut' | translate }}
+              }
+            </span>
+            <button
+              #counterpartTrigger
+              type="button"
+              class="player-action-modal__dropdown-trigger"
+              [class.player-action-modal__dropdown-trigger--open]="selectedCounterpartDropdownOpen()"
+              [attr.aria-expanded]="selectedCounterpartDropdownOpen()"
+              [attr.aria-controls]="actionCounterpartListId"
+              aria-haspopup="listbox"
+              (click)="toggleActionCounterpartDropdown($event)"
+              (keydown)="onActionCounterpartTriggerKeydown($event)"
+            >
+              <span class="player-action-modal__dropdown-trigger-label">
+                {{ getActionCounterpartPlayerLabel() }}
+              </span>
+              <span class="material-symbols-outlined player-action-modal__dropdown-trigger-icon" aria-hidden="true">
+                expand_more
+              </span>
+            </button>
+
+            @if (selectedCounterpartDropdownOpen()) {
+              <div class="player-action-modal__dropdown" [id]="actionCounterpartListId" role="listbox">
+                @for (player of actionCounterpartPlayers(); track player.id; let index = $index) {
+                  <button
+                    #counterpartOption
+                    type="button"
+                    class="player-action-modal__dropdown-option"
+                    [class.player-action-modal__dropdown-option--selected]="selectedCounterpartPlayerId() === player.id"
+                    role="option"
+                    [attr.aria-selected]="selectedCounterpartPlayerId() === player.id"
+                    (click)="selectActionCounterpartPlayer(player.id)"
+                    (keydown)="onActionCounterpartOptionKeydown($event, index)"
+                  >
+                    #{{ player.jerseyNumber }} {{ player.displayName }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <footer class="player-action-modal__footer">
+          <button type="button" class="player-action-modal__button player-action-modal__button--ghost" (click)="closePlayerAction()">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button
+            type="button"
+            class="player-action-modal__button player-action-modal__button--primary"
+            [disabled]="(action.kind === 'sub-out' || action.kind === 'sub-in') && !selectedCounterpartPlayerId()"
+            (click)="confirmPlayerAction()"
+          >
+            {{ 'common.confirm' | translate }}
+          </button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  @if (actionFeedback(); as feedback) {
+    <div class="live-console__toast" role="status" aria-live="polite">
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>{{ feedback.message }}</span>
+    </div>
+  }
+</section>

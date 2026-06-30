@@ -1,0 +1,43 @@
+<div
+  class="layout"
+  [class.layout--open]="sidebarOpen()"
+  [class.layout--collapsed]="sidebarState.collapsed()"
+  [class.layout--org]="isOrganisation()"
+>
+  <a class="layout__skip-link" href="#main-content">Skip to main content</a>
+
+  @if (!isOrganisation()) {
+    <button
+      type="button"
+      class="layout__menu-toggle"
+      (click)="toggleSidebar()"
+      [attr.aria-label]="sidebarOpen() ? 'Close navigation' : 'Open navigation'"
+      [attr.aria-expanded]="sidebarOpen()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ sidebarOpen() ? 'close' : 'menu' }}
+      </span>
+    </button>
+
+    <app-sidebar class="layout__sidebar" />
+
+    <button
+      type="button"
+      class="layout__backdrop"
+      aria-label="Close navigation"
+      (click)="closeSidebar()"
+    ></button>
+  }
+
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="layout__content"
+    [class.layout__content--org]="isOrganisation()"
+    [class.layout__content--sports]="isSports()"
+  >
+    <router-outlet />
+  </main>
+</div>
+
+<app-command-palette />

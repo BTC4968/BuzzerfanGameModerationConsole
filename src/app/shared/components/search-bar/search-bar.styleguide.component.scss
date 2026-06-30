@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.search-bar-styleguide {
+  &__subsection {
+    margin-bottom: 40px;
+
+    h3 {
+      margin: 0 0 16px;
+      color: var(--color-text);
+      font-size: 1rem;
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__demo {
+    padding: 24px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+
+    app-search-bar {
+      width: 100%;
+    }
+  }
+
+  &__code {
+    margin: 0 0 24px;
+    padding: 16px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+
+    code {
+      font-family: 'Courier New', monospace;
+      color: var(--color-text);
+      display: block;
+      white-space: pre;
+    }
+  }
+
+  &__info {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(255, 180, 20, 0.1);
+    border-radius: var(--radius-md);
+    color: var(--color-accent);
+    font-size: 0.9rem;
+  }
+}

@@ -1,0 +1,131 @@
+<section class="org-detail">
+  @if (organisation(); as org) {
+    @if (header(); as h) {
+      <app-entity-header
+        [data]="h"
+        (edit)="editOpen.set(true)"
+        (toggleOnboarded)="onToggleOnboarded()"
+      />
+    }
+
+    @if (pendingDelete(); as pd) {
+      <app-confirm-dialog
+        [data]="pd.data"
+        (confirmed)="confirmDelete()"
+        (cancelled)="pendingDelete.set(null)"
+      />
+    }
+
+    @if (editOpen() && orgInitial()) {
+      <app-add-entity-dialog
+        kind="organisation"
+        mode="edit"
+        [initial]="orgInitial()"
+        (submitted)="onEditOrg($event)"
+        (closed)="editOpen.set(false)"
+      />
+    }
+
+    @if (bulkOpen()) {
+      <app-bulk-import-dialog
+        kind="participant"
+        (imported)="onBulkImport($event)"
+        (closed)="bulkOpen.set(false)"
+      />
+    }
+
+    @if (editingParticipantInitial(); as init) {
+      <app-add-entity-dialog
+        kind="participant"
+        mode="edit"
+        [initial]="init"
+        (submitted)="onSubmitParticipantEdit($event)"
+        (closed)="editingParticipantId.set(null)"
+      />
+    }
+
+    <app-section-header
+      [title]="'sports.section.participants' | translate"
+      [actionLabel]="'sports.action.addParticipants' | translate"
+      [bulkLabel]="'sports.action.bulkImport' | translate"
+      [onboardedCount]="onboardedParticipantCount()"
+      [totalCount]="org.participants.length"
+      (action)="dialogOpen.set(true)"
+      (bulk)="bulkOpen.set(true)"
+    />
+
+    @if (dialogOpen()) {
+      <app-add-entity-dialog
+        kind="participant"
+        (submitted)="onAdd($event)"
+        (closed)="dialogOpen.set(false)"
+      />
+    }
+
+    @if (org.participants.length > 0) {
+      <input
+        class="org-detail__search"
+        type="search"
+        [placeholder]="'sports.searchParticipants' | translate"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+    }
+
+    <div class="org-detail__table">
+      <div class="org-detail__row org-detail__row--head">
+        <span>{{ 'sports.col.participant' | translate }}</span>
+        <span>{{ 'sports.col.onboarded' | translate }}</span>
+        <span>{{ 'sports.col.members' | translate }}</span>
+        <span>{{ 'sports.col.actions' | translate }}</span>
+      </div>
+      @for (p of filteredParticipants(); track p.id) {
+        <a
+          class="org-detail__row org-detail__row--link"
+          [routerLink]="['/sports', sport()?.id, body()?.id, org.id, p.id]"
+        >
+          <span class="org-detail__name">{{ p.name }}</span>
+          <button
+            type="button"
+            class="org-detail__toggle"
+            (click)="$event.preventDefault(); $event.stopPropagation(); onToggleParticipant(p)"
+            [title]="p.onboarded ? ('sports.markPending' | translate) : ('sports.markOnboarded' | translate)"
+          >
+            <app-onboarded-badge [onboarded]="p.onboarded" />
+          </button>
+          <span>{{ p.members.length }}</span>
+          <span class="org-detail__actions">
+            <button
+              type="button"
+              class="org-detail__icon-btn"
+              (click)="$event.preventDefault(); $event.stopPropagation(); onEditParticipantRow(p)"
+              [attr.aria-label]="('common.edit' | translate) + ' ' + p.name"
+              [attr.title]="'common.edit' | translate"
+            >
+              <app-sports-icon name="edit" />
+            </button>
+            <button
+              type="button"
+              class="org-detail__icon-btn org-detail__icon-btn--danger"
+              (click)="$event.preventDefault(); $event.stopPropagation(); onDelete(p)"
+              [attr.aria-label]="('common.delete' | translate) + ' ' + p.name"
+              [attr.title]="'common.delete' | translate"
+            >
+              <app-sports-icon name="delete" />
+            </button>
+          </span>
+        </a>
+      } @empty {
+        <div class="org-detail__empty">
+          @if (query().trim().length > 0) {
+            {{ 'sports.empty.participantsSearch' | translate }} "{{ query() }}".
+          } @else {
+            {{ 'sports.empty.participants' | translate }}
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="org-detail__empty">{{ 'sports.notFound.org' | translate }}</div>
+  }
+</section>

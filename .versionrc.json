@@ -1,0 +1,19 @@
+{
+  "header": "# Changelog\n\nAll notable changes to the Buzzer Game Moderation Console are documented here.\nFormat follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).\n",
+  "types": [
+    { "type": "feat", "section": "Added" },
+    { "type": "fix", "section": "Fixed" },
+    { "type": "perf", "section": "Changed" },
+    { "type": "refactor", "section": "Changed" },
+    { "type": "revert", "section": "Changed" },
+    { "type": "docs", "hidden": true },
+    { "type": "style", "hidden": true },
+    { "type": "test", "hidden": true },
+    { "type": "build", "hidden": true },
+    { "type": "ci", "hidden": true },
+    { "type": "chore", "hidden": true }
+  ],
+  "commitUrlFormat": "https://github.com/Buzzer-Team/buzzer-game-moderation-console/commit/{{hash}}",
+  "compareUrlFormat": "https://github.com/Buzzer-Team/buzzer-game-moderation-console/compare/{{previousTag}}...{{currentTag}}",
+  "issueUrlFormat": "https://github.com/Buzzer-Team/buzzer-game-moderation-console/issues/{{id}}"
+}

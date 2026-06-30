@@ -1,0 +1,56 @@
+<section class="admin-page dashboard-page">
+  <header class="admin-page__header">
+    <div>
+      <h1 class="admin-page__title">{{ 'org.nav.dashboard' | translate }}</h1>
+      @if (!loading() && clubName()) {
+        <p class="admin-page__subtitle">
+          {{ 'org.dash.subtitlePre' | translate }} {{ clubName() }} ({{ clubType() }}) {{ 'org.dash.subtitlePost' | translate }}
+        </p>
+      }
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="admin-page__empty">{{ 'org.loadingMetrics' | translate }}</div>
+  } @else {
+    <div class="dashboard-grid">
+      <!-- Squad KPI Card -->
+      <a routerLink="../squad" class="dashboard-card">
+        <span class="material-symbols-outlined dashboard-card__icon">group</span>
+        <div class="dashboard-card__content">
+          <span class="dashboard-card__label">{{ 'org.dash.squadMembers' | translate }}</span>
+          <span class="dashboard-card__value">{{ squadCount() }}</span>
+          <span class="dashboard-card__action">{{ 'org.dash.managePlayers' | translate }} &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Staff KPI Card -->
+      <a routerLink="../staff" class="dashboard-card">
+        <span class="material-symbols-outlined dashboard-card__icon">supervisor_account</span>
+        <div class="dashboard-card__content">
+          <span class="dashboard-card__label">{{ 'org.dash.staffMembers' | translate }}</span>
+          <span class="dashboard-card__value">{{ staffCount() }}</span>
+          <span class="dashboard-card__action">{{ 'org.dash.manageStaff' | translate }} &rarr;</span>
+        </div>
+      </a>
+
+      <!-- Arenas KPI Card -->
+      <a routerLink="../arenas" class="dashboard-card">
+        <span class="material-symbols-outlined dashboard-card__icon">stadium</span>
+        <div class="dashboard-card__content">
+          <span class="dashboard-card__label">{{ 'org.nav.arenas' | translate }}</span>
+          <span class="dashboard-card__value">{{ arenaCount() }}</span>
+          <span class="dashboard-card__action">{{ 'org.dash.manageArenas' | translate }} &rarr;</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Quick Info Panel -->
+    <div class="quick-info-card">
+      <h2 class="quick-info-card__title">{{ 'org.dash.welcomeTitle' | translate }}</h2>
+      <p class="quick-info-card__copy">
+        {{ 'org.dash.welcomeCopy' | translate }}
+      </p>
+    </div>
+  }
+</section>

@@ -1,0 +1,36 @@
+<div class="json-editor">
+  <div class="json-editor__toolbar">
+    <div class="json-editor__toolbar-label">
+      <span class="json-editor__label">{{ 'systemConfig.json.label' | translate }}</span>
+      <span class="json-editor__shortcuts" aria-hidden="true">
+        <kbd>Ctrl</kbd>+<kbd>S</kbd> {{ 'systemConfig.json.saveHint' | translate }}
+        <span class="json-editor__shortcut-sep">·</span>
+        <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> {{ 'systemConfig.json.formatHint' | translate }}
+      </span>
+    </div>
+    <button
+      type="button"
+      class="json-editor__format"
+      [disabled]="readOnly() || !validity().ok"
+      (click)="format()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">data_object</span>
+      {{ 'systemConfig.json.format' | translate }}
+    </button>
+  </div>
+
+  <textarea
+    class="json-editor__textarea"
+    spellcheck="false"
+    [readOnly]="readOnly()"
+    [value]="draft()"
+    (input)="onInput($any($event.target).value)"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+
+  @if (!validity().ok) {
+    <p class="json-editor__error" role="alert">{{ validity().message }}</p>
+  } @else {
+    <p class="json-editor__hint">{{ 'systemConfig.json.valid' | translate }}</p>
+  }
+</div>
